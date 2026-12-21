@@ -36,7 +36,10 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 #startBtn{width:100%;border:0;background:var(--marigold);color:#2a1c00;font-weight:900;font-size:17px;padding:16px;border-radius:999px}
 #startBtn:disabled{opacity:.45;cursor:not-allowed}
 .fine{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:14px}
-.online{font-size:13px;color:var(--muted);margin-top:10px}
+.online{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--cream);font-size:13.5px;font-weight:700;color:var(--ink)}
+.online .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:pulseDot 1.8s infinite}
+.online b{color:var(--green)}body.dark .online b{color:#4ade80}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 /* chat */
 #chat{display:none;height:100dvh;flex-direction:column;max-width:860px;margin:0 auto;position:relative;overflow:hidden}
 #chat.open{display:flex}
@@ -139,13 +142,13 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     <div class="panel-start">
       <h2>Start an adda</h2>
       <div class="sub">Random ekjon stranger er sathe match hoba. Nam, number, kichui lagbe na.</div>
+      <div class="online" id="online" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="onlineCount">–</b> active now</span></div>
       <div class="label">Language</div>
       <div class="chips" id="langs"></div>
       <div class="label">Interests</div>
       <div class="chips" id="interests"></div>
       <label class="age"><input type="checkbox" id="ageBox"><span>Ami confirm kortesi amar boyosh <b>18+</b>, ar ami bujhi eta anonymous stranger chat. Personal info share korbo na.</span></label>
       <button id="startBtn" disabled>Start chatting</button>
-      <div class="online" id="online"></div>
       <div class="fine">Adults only. Chats are not saved on the server — leave korlei muche jay. Keu kharap behave korle report kore Next chap dao.</div>
     </div>
   </div>
@@ -206,7 +209,8 @@ let lang='Banglish'; const picked=new Set();
 ['Cha adda','Music','Movies','K-drama','Anime','Memes','Football','Poetry','Late night talks','Would you rather'].forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=i;b.onclick=()=>{picked.has(i)?picked.delete(i):picked.add(i);b.classList.toggle('on');};$('#interests').append(b);});
 $('#ageBox').onchange=e=>$('#startBtn').disabled=!e.target.checked;
 
-let ws,matched=false,quote=null,sureArmed=false,typingTimer,reportReason='Abuse / harassment';
+let ws,matched=false,quote=null,sureArmed=false,typingTimer,reportReason='Abuse / harassment',inChat=false;
+function setOnline(n){if(Number.isFinite(n))$('#onlineCount').textContent=n;}
 const msgs=$('#msgs'),textEl=$('#text');
 function sys(t){const d=document.createElement('div');d.className='sys';d.textContent=t;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;}
 function setStatus(t){$('#status').textContent=t;}
@@ -228,21 +232,25 @@ function clearQuote(){quote=null;$('#quoteBar').style.display='none';}
 $('#quoteCancel').onclick=clearQuote;
 
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
+function joinChat(){send({type:'join',lang,interests:[...picked],ageConfirmed:true});}
 function connect(){
+  if(ws&&(ws.readyState===0||ws.readyState===1))return;
   const proto=location.protocol==='https:'?'wss':'ws';
   ws=new WebSocket(`${proto}://${location.host}/ws`);
   ws.onopen=()=>{
+    if(!inChat)return; // homepage presence only; counts as active, not in queue
     const token=sessionStorage.getItem('sh_token');
     if(token&&matched)send({type:'resume',token});
-    else send({type:'join',lang,interests:[...picked],ageConfirmed:true});
+    else joinChat();
   };
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
-    if(m.type==='welcome'){sessionStorage.setItem('sh_token',m.token);if(m.online)$('#online').textContent=m.online+' online ekhon';}
-    if(m.type==='waiting'){matched=false;setStatus('Stranger khujtesi…');if(!msgs.dataset.waiting){sys('Ekjon stranger khujtesi, ektu wait koro…');msgs.dataset.waiting=1;}}
+    if(m.type==='welcome'){sessionStorage.setItem('sh_token',m.token);setOnline(m.online);}
+    if(m.type==='online')setOnline(m.online);
+    if(m.type==='waiting'){setOnline(m.online);matched=false;setStatus('Stranger khujtesi…');if(!msgs.dataset.waiting){sys('Ekjon stranger khujtesi, ektu wait koro…');msgs.dataset.waiting=1;}}
     if(m.type==='matched'){matched=true;delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connected • '+(m.partner.lang||''));sys('Stranger connected. Salaam diye adda shuru koro 👋');textEl.focus();}
     if(m.type==='resumed'){matched=true;setStatus('Reconnected');sys('Abar connect hoise.');}
-    if(m.type==='resume_failed'){matched=false;send({type:'join',lang,interests:[...picked],ageConfirmed:true});}
+    if(m.type==='resume_failed'){matched=false;if(inChat)joinChat();}
     if(m.type==='message'){hideTyping();addMsg({text:m.text,quote:m.quote,mine:false});}
     if(m.type==='gif'){hideTyping();addMsg({gif:m.url,title:m.title,quote:m.quote,mine:false});}
     if(m.type==='typing'){$('#typing').style.display='block';}
@@ -253,10 +261,10 @@ function connect(){
     if(m.type==='reported')sys('Report pathano hoise. Dhonnobad.');
     if(m.type==='error')sys(m.message);
   };
-  ws.onclose=()=>{ if($('#chat').classList.contains('open')){setStatus('Reconnecting…');setTimeout(connect,1500);} };
+  ws.onclose=()=>{ if(inChat)setStatus('Reconnecting…');setTimeout(connect,1500); };
 }
 function hideTyping(){$('#typing').style.display='none';}
-$('#startBtn').onclick=()=>{$('#landing').style.display='none';$('#chat').classList.add('open');setStatus('Connecting…');connect();};
+$('#startBtn').onclick=()=>{inChat=true;$('#landing').style.display='none';$('#chat').classList.add('open');setStatus('Connecting…');if(ws&&ws.readyState===1)joinChat();else connect();};
 
 $('#composer').onsubmit=e=>{
   e.preventDefault();const t=textEl.value.trim();if(!t||!matched)return;
@@ -349,4 +357,5 @@ $('#reportBtn').onclick=()=>$('#reportModal').classList.add('open');
 $('#reportCancel').onclick=()=>$('#reportModal').classList.remove('open');
 $('#reportSend').onclick=()=>{send({type:'report',reason:reportReason});$('#reportModal').classList.remove('open');};
 window.addEventListener('beforeunload',()=>send({type:'leave'}));
+connect(); // presence socket: homepage visitors count as active now
 </script></body></html>
