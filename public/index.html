@@ -39,14 +39,22 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 .online{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--cream);font-size:13.5px;font-weight:700;color:var(--ink)}
 .online .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:pulseDot 1.8s infinite}
 .online b{color:var(--green)}body.dark .online b{color:#4ade80}
+.own-region{display:none;border-left:1px solid var(--line);padding-left:8px;font-weight:600;color:var(--muted);white-space:nowrap}
+.own-region.show{display:inline}
 @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 /* chat */
 #chat{display:none;height:100dvh;flex-direction:column;max-width:860px;margin:0 auto;position:relative;overflow:hidden}
 #chat.open{display:flex}
 .chat-head{background:var(--deep);color:#fff8ec;display:flex;align-items:center;gap:10px;padding:10px 14px}
-.chat-head .logo{font-size:18px}.chat-head .logo svg{width:30px;height:30px}
-#status{font-size:12.5px;opacity:.85}
-.head-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.chat-head .logo{font-size:18px;flex:none}.chat-head .logo svg{width:30px;height:30px}
+.stranger-meta{min-width:0;flex:1}
+.stranger-name{font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px;min-width:0}
+#strangerRegion{font-weight:700;font-size:12.5px;color:var(--marigold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+#status{font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.chat-online{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(255,248,236,.35);border-radius:999px;background:rgba(255,248,236,.08);font-size:12.5px;font-weight:700;white-space:nowrap}
+.chat-online .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:pulseDot 1.8s infinite;flex:none}
+.chat-online b{color:#4ade80}
 .head-actions .iconbtn{background:transparent;border-color:rgba(255,248,236,.35);color:#fff8ec;width:36px;height:36px;font-size:15px}
 #nextBtn{background:var(--marigold);border:0;color:#2a1c00;font-weight:900;padding:10px 18px;border-radius:999px}
 #nextBtn.sure{background:#d64541;color:#fff}
@@ -114,6 +122,17 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end}
 .btn{border:1px solid var(--line);background:transparent;color:var(--ink);padding:11px 18px;border-radius:999px;font-weight:700}
 .btn.primary{background:#d64541;border-color:#d64541;color:#fff}
+@media(max-width:560px){
+ .chat-head{gap:7px;padding:9px 10px}
+ .chat-head .logo span{display:none}
+ .chat-head .darkToggle{display:none}
+ #strangerRegion{max-width:96px}
+ .chat-online{padding:5px 8px;font-size:12px}
+ .chat-online-label{display:none}
+ .head-actions{gap:6px}
+ .head-actions .iconbtn{width:32px;height:32px}
+ #nextBtn{padding:9px 13px}
+}
 @media(max-width:760px){
  .hero{grid-template-columns:1fr;padding:6px 14px 22px}
  .panel-green{border-radius:24px 24px 0 0;min-height:0;padding:26px 22px 120px}
@@ -142,7 +161,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     <div class="panel-start">
       <h2>Start an adda</h2>
       <div class="sub">Random ekjon stranger er sathe match hoba. Nam, number, kichui lagbe na.</div>
-      <div class="online" id="online" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="onlineCount">–</b> active now</span></div>
+      <div class="online" id="online" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="onlineCount">–</b> active now</span><span class="own-region" id="ownRegion"></span></div>
       <div class="label">Language</div>
       <div class="chips" id="langs"></div>
       <div class="label">Interests</div>
@@ -157,8 +176,9 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 <section id="chat">
   <div class="chat-head">
     <div class="logo"></div>
-    <div><div style="font-weight:800;font-size:14px">Stranger</div><div id="status">Connecting…</div></div>
+    <div class="stranger-meta"><div class="stranger-name"><span>Stranger</span><span id="strangerRegion" title="Stranger's region">🌐 Unknown region</span></div><div id="status">Connecting…</div></div>
     <div class="head-actions">
+      <div class="chat-online" id="chatOnline" role="status" aria-live="polite" title="Active users now"><span class="dot" aria-hidden="true"></span><span><b id="chatOnlineCount">–</b> <span class="chat-online-label">active</span></span></div>
       <button class="iconbtn darkToggle" aria-label="Toggle dark mode">🌙</button>
       <button class="iconbtn" id="reportBtn" aria-label="Report stranger">⚑</button>
       <button id="nextBtn">Next</button>
@@ -210,7 +230,43 @@ let lang='Banglish'; const picked=new Set();
 $('#ageBox').onchange=e=>$('#startBtn').disabled=!e.target.checked;
 
 let ws,matched=false,quote=null,sureArmed=false,typingTimer,reportReason='Abuse / harassment',inChat=false;
-function setOnline(n){if(Number.isFinite(n))$('#onlineCount').textContent=n;}
+let myCountry=null; // {code,name} only; IP is never sent or stored
+function setOnline(n){if(Number.isFinite(n)){$('#onlineCount').textContent=n;$('#chatOnlineCount').textContent=n;}}
+function flagEmoji(code){return /^[A-Z]{2}$/.test(code||'')?String.fromCodePoint(...[...code].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'🌐';}
+function cleanCountryClient(code,name){
+  const cc=String(code||'').trim().toUpperCase();
+  if(!/^[A-Z]{2}$/.test(cc)||cc==='XX'||cc==='T1')return null;
+  let nm=String(name||'').replace(/[<>"'`]/g,'').trim().slice(0,56);
+  if(!nm){try{nm=new Intl.DisplayNames(['en'],{type:'region'}).of(cc)||cc;}catch{nm=cc;}}
+  return {code:cc,name:nm};
+}
+function setOwnRegion(){
+  const el=$('#ownRegion');
+  if(myCountry){el.textContent=flagEmoji(myCountry.code)+' '+myCountry.name;el.classList.add('show');}
+  else{el.textContent='';el.classList.remove('show');}
+}
+function setStrangerRegion(country){
+  const el=$('#strangerRegion'),c=country?cleanCountryClient(country.code,country.name):null;
+  el.textContent=c?(flagEmoji(c.code)+' '+c.name):'🌐 Unknown region';
+  el.title=c?("Stranger's region: "+c.name):"Stranger's region unknown";
+}
+async function detectCountry(){
+  if(myCountry)return; // server header already gave it in welcome
+  const sources=[
+    ['https://ipapi.co/json/',d=>[d.country_code,d.country_name]],
+    ['https://ipwho.is/',d=>d.success===false?[]:[d.country_code,d.country]]
+  ];
+  for(const [url,pick] of sources){
+    try{
+      const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),3500);
+      const r=await fetch(url,{signal:ctl.signal});clearTimeout(timer);
+      if(!r.ok)continue;
+      const [code,name]=pick(await r.json());
+      const c=cleanCountryClient(code,name);
+      if(c){myCountry=c;setOwnRegion();return;}
+    }catch{} // geo is optional; chat works without it
+  }
+}
 const msgs=$('#msgs'),textEl=$('#text');
 function sys(t){const d=document.createElement('div');d.className='sys';d.textContent=t;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;}
 function setStatus(t){$('#status').textContent=t;}
@@ -232,7 +288,7 @@ function clearQuote(){quote=null;$('#quoteBar').style.display='none';}
 $('#quoteCancel').onclick=clearQuote;
 
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
-function joinChat(){send({type:'join',lang,interests:[...picked],ageConfirmed:true});}
+function joinChat(){send({type:'join',lang,interests:[...picked],ageConfirmed:true,country:myCountry});}
 function connect(){
   if(ws&&(ws.readyState===0||ws.readyState===1))return;
   const proto=location.protocol==='https:'?'wss':'ws';
@@ -245,11 +301,13 @@ function connect(){
   };
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
-    if(m.type==='welcome'){sessionStorage.setItem('sh_token',m.token);setOnline(m.online);}
+    if(m.type==='welcome'){sessionStorage.setItem('sh_token',m.token);setOnline(m.online);
+      const c=m.country?cleanCountryClient(m.country.code,m.country.name):null;
+      if(c){myCountry=c;setOwnRegion();}}
     if(m.type==='online')setOnline(m.online);
-    if(m.type==='waiting'){setOnline(m.online);matched=false;setStatus('Stranger khujtesi…');if(!msgs.dataset.waiting){sys('Ekjon stranger khujtesi, ektu wait koro…');msgs.dataset.waiting=1;}}
-    if(m.type==='matched'){matched=true;delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connected • '+(m.partner.lang||''));sys('Stranger connected. Salaam diye adda shuru koro 👋');textEl.focus();}
-    if(m.type==='resumed'){matched=true;setStatus('Reconnected');sys('Abar connect hoise.');}
+    if(m.type==='waiting'){setOnline(m.online);matched=false;setStrangerRegion(null);setStatus('Stranger khujtesi…');if(!msgs.dataset.waiting){sys('Ekjon stranger khujtesi, ektu wait koro…');msgs.dataset.waiting=1;}}
+    if(m.type==='matched'){matched=true;setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connected • '+((m.partner&&m.partner.lang)||''));sys('Stranger connected. Salaam diye adda shuru koro 👋');textEl.focus();}
+    if(m.type==='resumed'){matched=true;setOnline(m.online);if(m.partner)setStrangerRegion(m.partner.country);setStatus('Reconnected');sys('Abar connect hoise.');}
     if(m.type==='resume_failed'){matched=false;if(inChat)joinChat();}
     if(m.type==='message'){hideTyping();addMsg({text:m.text,quote:m.quote,mine:false});}
     if(m.type==='gif'){hideTyping();addMsg({gif:m.url,title:m.title,quote:m.quote,mine:false});}
@@ -257,7 +315,7 @@ function connect(){
     if(m.type==='stop_typing')hideTyping();
     if(m.type==='stranger_weak_signal'){setStatus('Stranger er signal weak, reconnecting…');sys('Stranger er weak signal, reconnecting…');}
     if(m.type==='stranger_reconnected'){setStatus('Connected');sys('Stranger abar ashche.');}
-    if(m.type==='stranger_left'){matched=false;hideTyping();closeGifSheet();setStatus('Stranger left');sys('Stranger left the chat.');const b=document.createElement('button');b.className='chip on';b.textContent='New chat';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';send({type:'join',lang,interests:[...picked],ageConfirmed:true});};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
+    if(m.type==='stranger_left'){matched=false;setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Stranger left');sys('Stranger left the chat.');const b=document.createElement('button');b.className='chip on';b.textContent='New chat';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
     if(m.type==='reported')sys('Report pathano hoise. Dhonnobad.');
     if(m.type==='error')sys(m.message);
   };
@@ -277,7 +335,7 @@ nextBtn.onclick=()=>{
   if(!sureArmed){sureArmed=true;nextBtn.textContent='Sure?';nextBtn.classList.add('sure');
     setTimeout(()=>{sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');},3000);return;}
   sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
-  matched=false;msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Stranger khujtesi…');send({type:'next'});
+  matched=false;setStrangerRegion(null);msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Stranger khujtesi…');send({type:'next',country:myCountry});
 };
 
 // emoji picker
@@ -357,5 +415,6 @@ $('#reportBtn').onclick=()=>$('#reportModal').classList.add('open');
 $('#reportCancel').onclick=()=>$('#reportModal').classList.remove('open');
 $('#reportSend').onclick=()=>{send({type:'report',reason:reportReason});$('#reportModal').classList.remove('open');};
 window.addEventListener('beforeunload',()=>send({type:'leave'}));
+setTimeout(detectCountry,600); // fallback geo lookup if server sent no country header
 connect(); // presence socket: homepage visitors count as active now
 </script></body></html>
