@@ -50,13 +50,16 @@ app.get('/api/gifs', async (req, res) => {
 });
 
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 16 * 1024 });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 2621440 });
 
 const clients = new Map();      // id -> client
 const byToken = new Map();      // resumeToken -> client (for reconnect grace)
 const queue = [];               // waiting clients
 const reports = [];             // in-memory only, capped
 const LANGS = new Set(['Banglish', 'Sylheti', 'English']);
+const VOICE_MIMES = new Set(['audio/webm', 'audio/mp4', 'audio/ogg', 'audio/mpeg', 'audio/wav']);
+const VOICE_MAX_BYTES = 1536 * 1024; // ~1.5MB decoded, ~60s voice note
+const VOICE_MAX_DURATION = 60;
 const RECONNECT_GRACE_MS = 15000;
 
 function send(c, obj) { if (c && c.ws && c.ws.readyState === 1) c.ws.send(JSON.stringify(obj)); }
@@ -68,6 +71,7 @@ function validGifUrl(u) {
   catch { return false; }
 }
 function removeFromQueue(c) { const i = queue.indexOf(c); if (i >= 0) queue.splice(i, 1); }
+function cleanMsgId(id) { const v = String(id || '').slice(0, 80); return /^[A-Za-z0-9_-]{1,80}$/.test(v) ? v : null; }
 
 // Region (country only — IPs are never stored or shared)
 function countryNameFor(code) {
@@ -329,7 +333,7 @@ wss.on('connection', (ws, req) => {
   const c = {
     id: crypto.randomUUID(), token: crypto.randomUUID(), ws,
     state: 'idle', partner: null, roomId: null, lang: 'Banglish', interests: [],
-    msgTimes: [], alive: true, disconnectTimer: null, connectedAt: Date.now(), kicked: false,
+    msgTimes: [], voiceTimes: [], alive: true, disconnectTimer: null, connectedAt: Date.now(), kicked: false,
     country: countryFromHeaders(req), countryFromHeader: false
   };
   c.countryFromHeader = !!c.country;
@@ -374,6 +378,28 @@ wss.on('connection', (ws, req) => {
       joinQueue(c); return;
     }
 
+
+    if (m.type === 'voice') {
+      if (!c.partner) return send(c, { type: 'error', message: 'Voice message not sent.' });
+      const now = Date.now();
+      c.voiceTimes = (c.voiceTimes || []).filter(t => now - t < 30000);
+      if (c.voiceTimes.length >= 5) return send(c, { type: 'error', message: 'Slow down a bit.' });
+      const mime = String(m.mime || '').split(';')[0].trim().toLowerCase();
+      if (!VOICE_MIMES.has(mime)) return send(c, { type: 'error', message: 'Voice message not supported.' });
+      const data = typeof m.data === 'string' ? m.data : '';
+      if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return send(c, { type: 'error', message: 'Voice message not sent.' });
+      const padding = data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0;
+      const decodedBytes = Math.floor(data.length * 3 / 4) - padding;
+      if (decodedBytes <= 0 || decodedBytes > VOICE_MAX_BYTES) return send(c, { type: 'error', message: 'Voice message too large.' });
+      const duration = Math.min(VOICE_MAX_DURATION, Math.max(0, Number(m.duration) || 0));
+      const quote = m.quote && typeof m.quote === 'object'
+        ? { text: cleanText(m.quote.text, 200), mine: !!m.quote.mine } : null;
+      c.voiceTimes.push(now);
+      // Relay only; audio is never stored or logged.
+      send(c.partner, { type: 'voice', id: cleanMsgId(m.id), mime, data, duration, quote, at: now });
+      return;
+    }
+
     if (m.type === 'message' || m.type === 'gif') {
       if (!c.partner) return;
       const now = Date.now();
@@ -384,16 +410,18 @@ wss.on('connection', (ws, req) => {
         ? { text: cleanText(m.quote.text, 200), mine: !!m.quote.mine } : null;
       if (m.type === 'gif') {
         if (!validGifUrl(m.url)) return send(c, { type: 'error', message: 'Invalid GIF.' });
-        send(c.partner, { type: 'gif', url: m.url, title: cleanText(m.title, 80) || 'GIF', quote, at: now });
+        send(c.partner, { type: 'gif', id: cleanMsgId(m.id), url: m.url, title: cleanText(m.title, 80) || 'GIF', quote, at: now });
       } else {
         const text = cleanText(m.text, 1000);
         if (!text) return;
-        send(c.partner, { type: 'message', text, quote, at: now });
+        send(c.partner, { type: 'message', id: cleanMsgId(m.id), text, quote, at: now });
       }
       return;
     }
 
     if (m.type === 'typing' || m.type === 'stop_typing') { if (c.partner) send(c.partner, { type: m.type }); return; }
+
+    if (m.type === 'seen') { const id = cleanMsgId(m.id); if (c.partner && id) send(c.partner, { type: 'seen', id, at: Date.now() }); return; }
 
     if (m.type === 'next') {           // leave current, find a new stranger
       if (isBannedToken(m.token) || isBannedToken(c.token)) { kickClient(c, 'banned'); return; }
