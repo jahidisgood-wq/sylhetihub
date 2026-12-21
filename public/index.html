@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SylhetiHub — Cha adda, ek osina manushor loge</title>
-<meta name="description" content="SylhetiHub: ek osina manushor loge anonymous cha adda. Khali 18+ or lagi.">
+<title>SylhetiHub — Cha adda, ek ochena manushor loge</title>
+<meta name="description" content="SylhetiHub: ek ochena manushor loge anonymous cha adda. Khali 18+ or lagi.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23145c3a' d='M8 10h48a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H28L12 62V50H8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z'/%3E%3Cpath fill='%23f2b33d' d='M32 14c8 6 10 14 4 24-8-2-13-9-12-19 3 0 6-2 8-5z'/%3E%3C/svg%3E">
 <style>
 :root{--green:#145c3a;--deep:#0b3d27;--marigold:#f2b33d;--cream:#fff8ec;--ink:#17301f;--muted:#6b7a6e;--card:#ffffff;--line:#e5ddcb;--bubble-me:#145c3a;--bubble-them:#f1ead9}
@@ -150,7 +150,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     <div class="panel-green">
       <div class="sun"></div>
       <h1>Cha plus Adda,<br>ek ochena manushor loge.</h1>
-      <p>Ek cup cha, ek achena manush, ar kichu kotha jeta khali ei addat e thakbo. Nam-porichoy lagto nay, sign-up o nay, bar oilei chat delete oijaibo.</p>
+      <p>Ek cup cha, ek ochena manush, ar kichu kotha jeta khali ei addat e thakbo. Nam-porichoy lagto nay, sign-up o nay, bar oilei chat delete oijaibo.</p>
       <div class="sample"><span>Kita korray?😭</span><span class="me">Cha khaiyar</span><span>Vala, ekla ekla khaw😭</span></div>
       <svg class="hills" viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 90 Q150 30 300 80 T600 70 V170 H0Z" fill="#1e7a4c" opacity=".55"/>
@@ -160,13 +160,13 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     </div>
     <div class="panel-start">
       <h2>Adda shuru koro</h2>
-      <div class="sub">Random ek osina manushor loge match oiba. Nam, number, kisu-i lagto nay.</div>
+      <div class="sub">Random ek ochena manushor loge match oiba. Nam, number, kisu-i lagto nay.</div>
       <div class="online" id="online" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="onlineCount">–</b> active now</span><span class="own-region" id="ownRegion"></span></div>
       <div class="label">Basha</div>
       <div class="chips" id="langs"></div>
       <div class="label">Kita kita vala lage</div>
       <div class="chips" id="interests"></div>
-      <label class="age"><input type="checkbox" id="ageBox"><span>Ami koiram amar boyosh <b>18+</b>, ar bujram eta osina manushor loge anonymous chat. Nijor personal info ditam nay.</span></label>
+      <label class="age"><input type="checkbox" id="ageBox"><span>Ami koiram amar boyosh <b>18+</b>, ar bujram eta ochena manushor loge anonymous chat. Nijor personal info ditam nay.</span></label>
       <button id="startBtn" disabled>Chat shuru koro</button>
       <div class="fine">Khali 18+ or lagi. Chat server-o save oy na, bar oilei musiya jaibo. Keu kharap bebohar korle report koriya Next-o tip dew.</div>
     </div>
@@ -176,7 +176,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 <section id="chat">
   <div class="chat-head">
     <div class="logo"></div>
-    <div class="stranger-meta"><div class="stranger-name"><span>Osina manush</span><span id="strangerRegion" title="Tar region">🌐 Region jana nay</span></div><div id="status">Connect oiyar…</div></div>
+    <div class="stranger-meta"><div class="stranger-name"><span>Ochena manush</span><span id="strangerRegion" title="Tar region">🌐 Region jana nay</span></div><div id="status">Connect oiyar…</div></div>
     <div class="head-actions">
       <div class="chat-online" id="chatOnline" role="status" aria-live="polite" title="Active users now"><span class="dot" aria-hidden="true"></span><span><b id="chatOnlineCount">–</b> <span class="chat-online-label">active</span></span></div>
       <button class="iconbtn darkToggle" aria-label="Toggle dark mode">🌙</button>
@@ -185,7 +185,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     </div>
   </div>
   <div id="msgs"></div>
-  <div id="typing">Osina manush liker…</div>
+  <div id="typing">Ochena manush liker…</div>
   <div id="quoteBar"><span id="quoteText"></span><button id="quoteCancel" aria-label="Cancel reply">✕</button></div>
   <div class="picker" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
   <div class="gif-backdrop" id="gifBackdrop"></div>
@@ -309,8 +309,8 @@ function connect(){
       const c=m.country?cleanCountryClient(m.country.code,m.country.name):null;
       if(c){myCountry=c;setOwnRegion();}}
     if(m.type==='online')setOnline(m.online);
-    if(m.type==='waiting'){setOnline(m.online);matched=false;setStrangerRegion(null);setStatus('Osina manush khujram…');if(!msgs.dataset.waiting){sys('Ek osina manush khujram, ekto opekkha koro…');msgs.dataset.waiting=1;}}
-    if(m.type==='matched'){matched=true;setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connect oigese • '+((m.partner&&m.partner.lang)||''));sys('Osina manush connect oigese. Salaam diya adda shuru koro 👋');textEl.focus();}
+    if(m.type==='waiting'){setOnline(m.online);matched=false;setStrangerRegion(null);setStatus('Ochena manush tukairam…');if(!msgs.dataset.waiting){sys('Ek ochena manush tukairam, ektu opekkha koro…');msgs.dataset.waiting=1;}}
+    if(m.type==='matched'){matched=true;setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connect oigese • '+((m.partner&&m.partner.lang)||''));sys('Ochena manush connect oigese. Salaam diya adda shuru koro 👋');textEl.focus();}
     if(m.type==='resumed'){matched=true;setOnline(m.online);if(m.partner)setStrangerRegion(m.partner.country);setStatus('Abar connect oigese');sys('Abar connect oigese.');}
     if(m.type==='resume_failed'){matched=false;if(inChat)joinChat();}
     if(m.type==='message'){hideTyping();addMsg({text:m.text,quote:m.quote,mine:false});}
@@ -318,8 +318,8 @@ function connect(){
     if(m.type==='typing'){$('#typing').style.display='block';}
     if(m.type==='stop_typing')hideTyping();
     if(m.type==='stranger_weak_signal'){setStatus('Tar signal durbol, abar connect oiyar chesta choler…');sys('Tar signal durbol, abar connect oiyar chesta choler…');}
-    if(m.type==='stranger_reconnected'){setStatus('Connect oigese');sys('Osina manush abar aise.');}
-    if(m.type==='stranger_left'){matched=false;setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Chat shesh');sys('Osina manush chat taki gesegi.');const b=document.createElement('button');b.className='chip on';b.textContent='Aro ekta adda';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
+    if(m.type==='stranger_reconnected'){setStatus('Connect oigese');sys('Ochena manush abar aise.');}
+    if(m.type==='stranger_left'){matched=false;setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Chat shesh');sys('Ochena manush chat taki gesegi.');const b=document.createElement('button');b.className='chip on';b.textContent='Aro ekta adda';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
     if(m.type==='reported')sys('Report gesegi, dhonnobad.');
     if(m.type==='error')sys(m.message);
   };
@@ -339,7 +339,7 @@ nextBtn.onclick=()=>{
   if(!sureArmed){sureArmed=true;nextBtn.textContent='Sure ni?';nextBtn.classList.add('sure');
     setTimeout(()=>{sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');},3000);return;}
   sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
-  matched=false;setStrangerRegion(null);msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Osina manush khujram…');send({type:'next',country:myCountry});
+  matched=false;setStrangerRegion(null);msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Ochena manush tukairam…');send({type:'next',country:myCountry});
 };
 
 // emoji picker
