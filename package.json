@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","ws":"^8.17.1"},"description":"SylhetiHub - anonymous random stranger chat, cha adda style","engines":{"node":">=18"},"main":"server.js","name":"sylhetihub","scripts":{"start":"node server.js"},"version":"1.0.0"}
