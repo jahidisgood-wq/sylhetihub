@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SylhetiHub — Cha adda, but with a stranger</title>
-<meta name="description" content="SylhetiHub: anonymous random stranger chat with a Sylheti cha-adda soul. Adults only.">
+<title>SylhetiHub — Sa adda, ek osina manushor loge</title>
+<meta name="description" content="SylhetiHub: ek osina manushor loge anonymous sa-adda. Khali 18+ or lagi.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23145c3a' d='M8 10h48a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H28L12 62V50H8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z'/%3E%3Cpath fill='%23f2b33d' d='M32 14c8 6 10 14 4 24-8-2-13-9-12-19 3 0 6-2 8-5z'/%3E%3C/svg%3E">
 <style>
 :root{--green:#145c3a;--deep:#0b3d27;--marigold:#f2b33d;--cream:#fff8ec;--ink:#17301f;--muted:#6b7a6e;--card:#ffffff;--line:#e5ddcb;--bubble-me:#145c3a;--bubble-them:#f1ead9}
@@ -149,9 +149,9 @@ button{font:inherit;cursor:pointer}input{font:inherit}
   <div class="hero">
     <div class="panel-green">
       <div class="sun"></div>
-      <h1>Cha adda,<br>but with a stranger.</h1>
-      <p>Ek cup cha, ekjon ochena manush, ar kichu kotha jeta shudhu ei adda tei thakbe. Anonymous, no sign-up, chat muche jay ber holei.</p>
-      <div class="sample"><span>kita kortaso? 😭</span><span class="me">cha khaitesi, tumi?</span><span>same same, adda jomse taile</span></div>
+      <h1>Sa adda,<br>ek osina manushor loge.</h1>
+      <p>Ek cup sa, ek osina manush, ar kisu kotha jeta khali ei addat e thakbo. Nam-porichoy lagto nay, sign-up o nay, bar oilei chat musiya jaibo.</p>
+      <div class="sample"><span>Kita korray?😭</span><span class="me">Cha khaiyar</span><span>Vala, ekla ekla khaw😭</span></div>
       <svg class="hills" viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 90 Q150 30 300 80 T600 70 V170 H0Z" fill="#1e7a4c" opacity=".55"/>
         <path d="M0 125 Q180 70 340 115 T600 110 V170 H0Z" fill="#145c3a" opacity=".8"/>
@@ -159,16 +159,16 @@ button{font:inherit;cursor:pointer}input{font:inherit}
       </svg>
     </div>
     <div class="panel-start">
-      <h2>Start an adda</h2>
-      <div class="sub">Random ekjon stranger er sathe match hoba. Nam, number, kichui lagbe na.</div>
+      <h2>Adda shuru koro</h2>
+      <div class="sub">Random ek osina manushor loge match oiba. Nam, number, kisu e lagto nay.</div>
       <div class="online" id="online" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span><b id="onlineCount">–</b> active now</span><span class="own-region" id="ownRegion"></span></div>
-      <div class="label">Language</div>
+      <div class="label">Bhasha</div>
       <div class="chips" id="langs"></div>
-      <div class="label">Interests</div>
+      <div class="label">Kita kita bala lage</div>
       <div class="chips" id="interests"></div>
-      <label class="age"><input type="checkbox" id="ageBox"><span>Ami confirm kortesi amar boyosh <b>18+</b>, ar ami bujhi eta anonymous stranger chat. Personal info share korbo na.</span></label>
-      <button id="startBtn" disabled>Start chatting</button>
-      <div class="fine">Adults only. Chats are not saved on the server — leave korlei muche jay. Keu kharap behave korle report kore Next chap dao.</div>
+      <label class="age"><input type="checkbox" id="ageBox"><span>Ami koiram amar boyosh <b>18+</b>, ar bujram eta osina manushor loge anonymous chat. Nijor personal info ditam nay.</span></label>
+      <button id="startBtn" disabled>Chat shuru koro</button>
+      <div class="fine">Khali 18+ or lagi. Chat server o save oy na, bar oilei musiya jay. Keu kharap bebohar korle report kori Next o tip dew.</div>
     </div>
   </div>
 </section>
@@ -176,16 +176,16 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 <section id="chat">
   <div class="chat-head">
     <div class="logo"></div>
-    <div class="stranger-meta"><div class="stranger-name"><span>Stranger</span><span id="strangerRegion" title="Stranger's region">🌐 Unknown region</span></div><div id="status">Connecting…</div></div>
+    <div class="stranger-meta"><div class="stranger-name"><span>Osina manush</span><span id="strangerRegion" title="Tar region">🌐 Region jana nai</span></div><div id="status">Connect or…</div></div>
     <div class="head-actions">
       <div class="chat-online" id="chatOnline" role="status" aria-live="polite" title="Active users now"><span class="dot" aria-hidden="true"></span><span><b id="chatOnlineCount">–</b> <span class="chat-online-label">active</span></span></div>
       <button class="iconbtn darkToggle" aria-label="Toggle dark mode">🌙</button>
-      <button class="iconbtn" id="reportBtn" aria-label="Report stranger">⚑</button>
+      <button class="iconbtn" id="reportBtn" aria-label="Report koro">⚑</button>
       <button id="nextBtn">Next</button>
     </div>
   </div>
   <div id="msgs"></div>
-  <div id="typing">stranger is typing…</div>
+  <div id="typing">osina manush e likra…</div>
   <div id="quoteBar"><span id="quoteText"></span><button id="quoteCancel" aria-label="Cancel reply">✕</button></div>
   <div class="picker" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
   <div class="gif-backdrop" id="gifBackdrop"></div>
@@ -206,15 +206,15 @@ button{font:inherit;cursor:pointer}input{font:inherit}
   <form class="composer" id="composer">
     <button type="button" class="iconbtn" id="emojiBtn" aria-label="Emoji">😊</button>
     <button type="button" class="iconbtn" id="gifBtn" aria-label="GIF" aria-expanded="false">GIF</button>
-    <input id="text" placeholder="Message likho…" autocomplete="off" maxlength="1000">
+    <input id="text" placeholder="Kisu lekho…" autocomplete="off" maxlength="1000">
     <button id="sendBtn" aria-label="Send">➤</button>
   </form>
 </section>
 
 <div class="modal" id="reportModal"><div class="modal-card">
-  <h3>Report this stranger?</h3><p>Reason select koro. Report ta server log e jabe, chat save hobe na.</p>
+  <h3>Ei manush re report korba ni?</h3><p>Karon ta bachiya lo. Report server log o jaibo, chat save oito nay.</p>
   <div class="chips" id="reportReasons"></div>
-  <div class="modal-actions"><button class="btn" id="reportCancel">Cancel</button><button class="btn primary" id="reportSend">Report</button></div>
+  <div class="modal-actions"><button class="btn" id="reportCancel">Na, thak</button><button class="btn primary" id="reportSend">Report</button></div>
 </div></div>
 
 <script>
@@ -231,7 +231,7 @@ $$('.darkToggle').forEach(b=>b.onclick=()=>{document.body.classList.toggle('dark
 
 let lang='Banglish'; const picked=new Set();
 ['Banglish','Sylheti','English'].forEach(l=>{const b=document.createElement('button');b.className='chip'+(l===lang?' on':'');b.textContent=l;b.onclick=()=>{lang=l;$$('#langs .chip').forEach(x=>x.classList.toggle('on',x.textContent===l));};$('#langs').append(b);});
-['Cha adda','Music','Movies','K-drama','Anime','Memes','Football','Poetry','Late night talks','Would you rather'].forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=i;b.onclick=()=>{picked.has(i)?picked.delete(i):picked.add(i);b.classList.toggle('on');};$('#interests').append(b);});
+['Sa adda','Music','Movies','K-drama','Anime','Memes','Football','Kobita','Raitor adda','Would you rather'].forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=i;b.onclick=()=>{picked.has(i)?picked.delete(i):picked.add(i);b.classList.toggle('on');};$('#interests').append(b);});
 $('#ageBox').onchange=e=>$('#startBtn').disabled=!e.target.checked;
 
 let ws,matched=false,quote=null,sureArmed=false,typingTimer,reportReason='Abuse / harassment',inChat=false;
@@ -252,8 +252,8 @@ function setOwnRegion(){
 }
 function setStrangerRegion(country){
   const el=$('#strangerRegion'),c=country?cleanCountryClient(country.code,country.name):null;
-  el.textContent=c?(flagEmoji(c.code)+' '+c.name):'🌐 Unknown region';
-  el.title=c?("Stranger's region: "+c.name):"Stranger's region unknown";
+  el.textContent=c?(flagEmoji(c.code)+' '+c.name):'🌐 Region jana nai';
+  el.title=c?("Tar region: "+c.name):"Tar region jana nai";
 }
 async function detectCountry(){
   if(myCountry)return; // server header already gave it in welcome
@@ -309,24 +309,24 @@ function connect(){
       const c=m.country?cleanCountryClient(m.country.code,m.country.name):null;
       if(c){myCountry=c;setOwnRegion();}}
     if(m.type==='online')setOnline(m.online);
-    if(m.type==='waiting'){setOnline(m.online);matched=false;setStrangerRegion(null);setStatus('Stranger khujtesi…');if(!msgs.dataset.waiting){sys('Ekjon stranger khujtesi, ektu wait koro…');msgs.dataset.waiting=1;}}
-    if(m.type==='matched'){matched=true;setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connected • '+((m.partner&&m.partner.lang)||''));sys('Stranger connected. Salaam diye adda shuru koro 👋');textEl.focus();}
-    if(m.type==='resumed'){matched=true;setOnline(m.online);if(m.partner)setStrangerRegion(m.partner.country);setStatus('Reconnected');sys('Abar connect hoise.');}
+    if(m.type==='waiting'){setOnline(m.online);matched=false;setStrangerRegion(null);setStatus('Osina manush khujram…');if(!msgs.dataset.waiting){sys('Ek osina manush khujram, ekto opekkha koro…');msgs.dataset.waiting=1;}}
+    if(m.type==='matched'){matched=true;setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connect oigese • '+((m.partner&&m.partner.lang)||''));sys('Osina manush connect oise. Salaam diya adda shuru koro 👋');textEl.focus();}
+    if(m.type==='resumed'){matched=true;setOnline(m.online);if(m.partner)setStrangerRegion(m.partner.country);setStatus('Abar connect oise');sys('Abar connect oigese.');}
     if(m.type==='resume_failed'){matched=false;if(inChat)joinChat();}
     if(m.type==='message'){hideTyping();addMsg({text:m.text,quote:m.quote,mine:false});}
     if(m.type==='gif'){hideTyping();addMsg({gif:m.url,title:m.title,quote:m.quote,mine:false});}
     if(m.type==='typing'){$('#typing').style.display='block';}
     if(m.type==='stop_typing')hideTyping();
-    if(m.type==='stranger_weak_signal'){setStatus('Stranger er signal weak, reconnecting…');sys('Stranger er weak signal, reconnecting…');}
-    if(m.type==='stranger_reconnected'){setStatus('Connected');sys('Stranger abar ashche.');}
-    if(m.type==='stranger_left'){matched=false;setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Stranger left');sys('Stranger left the chat.');const b=document.createElement('button');b.className='chip on';b.textContent='New chat';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
-    if(m.type==='reported')sys('Report pathano hoise. Dhonnobad.');
+    if(m.type==='stranger_weak_signal'){setStatus('Tar signal durbol, abar connect or chesta choler…');sys('Tar signal durbol, abar connect or chesta choler…');}
+    if(m.type==='stranger_reconnected'){setStatus('Connect oigese');sys('Osina manush abar aise.');}
+    if(m.type==='stranger_left'){matched=false;setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Chat shesh');sys('Osina manush chat taki gesegi.');const b=document.createElement('button');b.className='chip on';b.textContent='Aro ek adda';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
+    if(m.type==='reported')sys('Report gesegi. Dhonnobad.');
     if(m.type==='error')sys(m.message);
   };
-  ws.onclose=()=>{ if(inChat)setStatus('Reconnecting…');setTimeout(connect,1500); };
+  ws.onclose=()=>{ if(inChat)setStatus('Abar connect or chesta choler…');setTimeout(connect,1500); };
 }
 function hideTyping(){$('#typing').style.display='none';}
-$('#startBtn').onclick=()=>{inChat=true;$('#landing').style.display='none';$('#chat').classList.add('open');setStatus('Connecting…');if(ws&&ws.readyState===1)joinChat();else connect();};
+$('#startBtn').onclick=()=>{inChat=true;$('#landing').style.display='none';$('#chat').classList.add('open');setStatus('Connect or…');if(ws&&ws.readyState===1)joinChat();else connect();};
 
 $('#composer').onsubmit=e=>{
   e.preventDefault();const t=textEl.value.trim();if(!t||!matched)return;
@@ -336,10 +336,10 @@ textEl.addEventListener('input',()=>{send({type:'typing'});clearTimeout(typingTi
 
 const nextBtn=$('#nextBtn');
 nextBtn.onclick=()=>{
-  if(!sureArmed){sureArmed=true;nextBtn.textContent='Sure?';nextBtn.classList.add('sure');
+  if(!sureArmed){sureArmed=true;nextBtn.textContent='Sure ni?';nextBtn.classList.add('sure');
     setTimeout(()=>{sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');},3000);return;}
   sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
-  matched=false;setStrangerRegion(null);msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Stranger khujtesi…');send({type:'next',country:myCountry});
+  matched=false;setStrangerRegion(null);msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Osina manush khujram…');send({type:'next',country:myCountry});
 };
 
 // emoji picker
@@ -402,7 +402,7 @@ async function loadGifs(q){
   if(req!==gifReq)return;
   if(!gifs.length){const needle=q.toLowerCase();gifs=CURATED.filter(g=>!needle||g.title.toLowerCase().includes(needle)||g.cat.includes(needle));if(!gifs.length)gifs=CURATED;}
   grid.innerHTML='';
-  if(!gifs.length){grid.innerHTML='<div class="gif-empty">Kono GIF pawa gelo na 😭</div>';return;}
+  if(!gifs.length){grid.innerHTML='<div class="gif-empty">Kuno GIF milse na 😭</div>';return;}
   gifs.forEach(g=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Send GIF: '+g.title);
     const img=document.createElement('img');img.loading='lazy';img.src=g.preview||g.url;img.alt=g.title;img.onerror=()=>b.remove();b.append(img);
     b.onclick=()=>{if(!matched)return;closeGifSheet();addMsg({gif:g.url,title:g.title,quote,mine:true});send({type:'gif',url:g.url,title:g.title,quote});clearQuote();};
