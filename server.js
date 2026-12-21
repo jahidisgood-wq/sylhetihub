@@ -7,6 +7,22 @@ const { WebSocketServer } = require('ws');
 const app = express();
 const PORT = process.env.PORT || 3000;
 app.disable('x-powered-by');
+// Frontend is also served from https://sylhetihub.vercel.app (Vercel static),
+// which calls this backend cross-origin. Allow that origin (and localhost dev)
+// for API fetches. WebSocket upgrades are not CORS-gated and no origin check
+// is done on /ws, so wss:// from the Vercel page connects as-is.
+const CORS_ORIGINS = new Set(['https://sylhetihub.vercel.app']);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && (CORS_ORIGINS.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.set('Access-Control-Allow-Headers', 'Content-Type');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+  }
+  next();
+});
 app.use(express.json({ limit: '16kb' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
 app.get('/health', (_req, res) => res.json({ ok: true, app: 'SylhetiHub', online: onlineCount(), waiting: queue.length }));
