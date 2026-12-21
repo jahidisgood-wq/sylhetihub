@@ -10,18 +10,18 @@ body.dark{--cream:#0e1a13;--ink:#eef5ee;--muted:#9db3a4;--card:#16261b;--line:#2
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink)}
 button{font:inherit;cursor:pointer}input{font:inherit}
-.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.02em}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.02em;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}
 .logo svg{width:38px;height:38px;flex:none}.logo .hub{color:var(--marigold)}
 /* landing */
 #landing{min-height:100dvh;display:flex;flex-direction:column}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
 .iconbtn{background:var(--card);border:1px solid var(--line);border-radius:999px;width:40px;height:40px;font-size:18px;color:var(--ink)}
 .hero{flex:1;display:grid;grid-template-columns:1.15fr .85fr;gap:0;max-width:1080px;width:100%;margin:0 auto;padding:10px 18px 28px}
-.panel-green{position:relative;overflow:hidden;background:linear-gradient(165deg,#176847,#0b3d27 70%);color:#fff8ec;border-radius:28px 0 0 28px;padding:34px 30px;min-height:480px}
-.panel-green h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,5vw,54px);line-height:1.05;margin:18px 0 12px}
-.panel-green p{opacity:.88;max-width:42ch;line-height:1.55}
-.sun{position:absolute;right:34px;top:30px;width:74px;height:74px;border-radius:50%;background:var(--marigold);box-shadow:0 0 0 16px rgba(242,179,61,.18)}
-.hills{position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none}
+.panel-green{position:relative;overflow:hidden;background:linear-gradient(90deg,rgba(6,38,24,.88) 0%,rgba(6,38,24,.62) 46%,rgba(6,38,24,.08) 78%),linear-gradient(0deg,rgba(6,38,24,.55),rgba(6,38,24,0) 55%),url("hero.webp") 72% center/cover no-repeat #0b3d27;color:#fff8ec;border-radius:28px 0 0 28px;padding:34px 30px;min-height:560px}
+.panel-green h1{position:relative;z-index:2;font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,5vw,54px);line-height:1.05;margin:18px 0 12px;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.panel-green p{position:relative;z-index:2;opacity:.95;max-width:38ch;line-height:1.55;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+.sun{display:none;position:absolute;right:34px;top:30px;width:74px;height:74px;border-radius:50%;background:var(--marigold);box-shadow:0 0 0 16px rgba(242,179,61,.18)}
+.hills{display:none;position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none}
 .sample{position:relative;z-index:2;margin-top:26px;display:grid;gap:8px;max-width:340px}
 .sample span{background:rgba(255,248,236,.94);color:#17301f;padding:9px 13px;border-radius:16px 16px 16px 4px;width:fit-content;font-size:14px}
 .sample span.me{justify-self:end;background:var(--marigold);border-radius:16px 16px 4px 16px}
@@ -70,6 +70,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 .bubble img.gif{max-width:min(260px,65vw);border-radius:12px;display:block}
 .via{font-size:10.5px;opacity:.7;margin-top:4px}
 .quote{border-left:3px solid var(--marigold);padding:4px 8px;margin-bottom:6px;font-size:12.5px;opacity:.85;background:rgba(127,127,127,.14);border-radius:6px;white-space:pre-wrap}
+.seen{align-self:flex-end;color:var(--muted);font-size:11.5px;margin-top:-4px;padding-right:4px}
 .replybtn{opacity:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:30px;height:30px;flex:none}
 .row:hover .replybtn{opacity:1}
 #typing{display:none;padding:0 18px 6px;color:var(--muted);font-size:13px;font-style:italic}
@@ -82,6 +83,24 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 #text{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:13px 16px;outline:none;min-width:0}
 #sendBtn{background:var(--green);color:#fff;border:0;width:46px;height:46px;border-radius:50%;font-size:18px;flex:none}
 #sendBtn:disabled{opacity:.4}
+#micBtn:disabled{opacity:.35}
+#micBtn.recording{background:#d64541;color:#fff}
+#voiceBar{display:none;align-items:center;gap:10px;margin:0 12px;padding:8px 12px;background:var(--bubble-them);border-radius:14px;font-size:14px}
+#voiceBar.show{display:flex}
+#voiceBar .rec-dot{width:11px;height:11px;border-radius:50%;background:#d64541;flex:none;animation:recPulse 1s infinite}
+@keyframes recPulse{50%{opacity:.25}}
+#voiceBar .vtime{font-variant-numeric:tabular-nums;font-weight:700}
+#voiceBar .spacer{flex:1}
+#voiceBar button{border:0;border-radius:999px;padding:8px 14px;font-weight:700;background:var(--card);color:var(--ink)}
+#voiceBar button.primary{background:var(--green);color:#fff}
+.voice{display:flex;align-items:center;gap:10px;min-width:min(230px,58vw)}
+.voice-play{border:0;width:38px;height:38px;border-radius:50%;flex:none;background:var(--green);color:#fff;font-size:15px}
+.row.me .voice-play{background:rgba(255,255,255,.25)}
+.voice-bars{flex:1;display:flex;align-items:center;gap:2px;height:30px}
+.voice-bars i{flex:1;border-radius:2px;background:currentColor;opacity:.3;min-height:4px}
+.voice-bars i.on{opacity:.95}
+.voice-time{font-size:12px;font-variant-numeric:tabular-nums;opacity:.85;flex:none}
+
 .picker{display:none;margin:0 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;max-height:46dvh;overflow:auto}
 .picker.open{display:block}
 .emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}
@@ -138,7 +157,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 }
 @media(max-width:760px){
  .hero{grid-template-columns:1fr;padding:6px 14px 22px}
- .panel-green{border-radius:24px 24px 0 0;min-height:0;padding:26px 22px 120px}
+ .panel-green{border-radius:24px 24px 0 0;min-height:580px;padding:26px 22px 150px;background-position:94% center}
  .panel-start{border-left:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px}
  .row{max-width:90%}.replybtn{display:none}
 }
@@ -147,7 +166,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 <div id="noticeBanner" role="status" aria-live="polite"></div>
 <section id="landing">
   <div class="topbar">
-    <div class="logo" aria-label="SylhetiHub"></div>
+    <button type="button" class="logo" aria-label="Home"></button>
     <button class="iconbtn darkToggle" aria-label="Toggle dark mode">🌙</button>
   </div>
   <div class="hero">
@@ -179,7 +198,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 
 <section id="chat">
   <div class="chat-head">
-    <div class="logo"></div>
+    <button type="button" class="logo" aria-label="Home"></button>
     <div class="stranger-meta"><div class="stranger-name"><span>Ochena manush</span><span id="strangerRegion" title="Tar region">🌐 Region jana nay</span></div><div id="status">Connect oiyar…</div></div>
     <div class="head-actions">
       <div class="chat-online" id="chatOnline" role="status" aria-live="polite" title="Active users now"><span class="dot" aria-hidden="true"></span><span><b id="chatOnlineCount">–</b> <span class="chat-online-label">active</span></span></div>
@@ -189,8 +208,9 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     </div>
   </div>
   <div id="msgs"></div>
-  <div id="typing">Ochena manush liker…</div>
+  <div id="typing">Strangers typing right now</div>
   <div id="quoteBar"><span id="quoteText"></span><button id="quoteCancel" aria-label="Cancel reply">✕</button></div>
+  <div id="voiceBar" role="status" aria-live="polite"></div>
   <div class="picker" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
   <div class="gif-backdrop" id="gifBackdrop"></div>
   <div class="gif-sheet" id="gifPicker" role="dialog" aria-label="GIF picker" aria-hidden="true">
@@ -211,6 +231,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     <button type="button" class="iconbtn" id="emojiBtn" aria-label="Emoji">😊</button>
     <button type="button" class="iconbtn" id="gifBtn" aria-label="GIF" aria-expanded="false">GIF</button>
     <input id="text" placeholder="Kisu likho…" autocomplete="off" maxlength="1000">
+    <button type="button" class="iconbtn" id="micBtn" aria-label="Voice message" disabled>🎤</button>
     <button id="sendBtn" aria-label="Send">➤</button>
   </form>
 </section>
@@ -282,19 +303,131 @@ async function detectCountry(){
 const msgs=$('#msgs'),textEl=$('#text');
 function sys(t){const d=document.createElement('div');d.className='sys';d.textContent=t;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;}
 function setStatus(t){$('#status').textContent=t;}
-function addMsg({text,gif,title,quote:q,mine}){
-  const row=document.createElement('div');row.className='row'+(mine?' me':'');
+const ownMsgRows=new Map();let ownMsgSeq=0,lastSeenSeq=0;const pendingSeen=new Set();
+function newMsgId(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+function flushSeen(){if(document.hidden||!inChat)return;pendingSeen.forEach(id=>send({type:'seen',id}));pendingSeen.clear();}
+function markSeen(id){if(!id)return;pendingSeen.add(id);flushSeen();}
+document.addEventListener('visibilitychange',flushSeen);window.addEventListener('focus',flushSeen);
+function showSeen(id){const rec=ownMsgRows.get(id);if(!rec||rec.seq<lastSeenSeq)return;lastSeenSeq=rec.seq;msgs.querySelectorAll('.seen').forEach(e=>e.remove());const d=document.createElement('div');d.className='seen';d.textContent='Seen';rec.row.after(d);msgs.scrollTop=msgs.scrollHeight;}
+function addMsg({id,text,gif,title,voice,quote:q,mine}){
+  const row=document.createElement('div');row.className='row'+(mine?' me':'');if(id)row.dataset.msgId=id;
   const b=document.createElement('div');b.className='bubble';
   if(q){const qd=document.createElement('div');qd.className='quote';qd.textContent=q.text;b.append(qd);}
   if(gif){const img=document.createElement('img');img.className='gif';img.src=gif;img.alt=title||'GIF';b.append(img);const v=document.createElement('div');v.className='via';v.textContent='via GIPHY';b.append(v);}
+  else if(voice)b.append(voicePlayer(voice));
   else b.append(document.createTextNode(text));
   const rb=document.createElement('button');rb.className='replybtn';rb.textContent='↩';rb.title='Reply';
-  const label=gif?('GIF: '+(title||'')):text;
+  const label=voice?'Voice message':gif?('GIF: '+(title||'')):text;
   rb.onclick=()=>setQuote(label,mine);
   let press;const start=()=>{press=setTimeout(()=>setQuote(label,mine),480);};const end=()=>clearTimeout(press);
   b.addEventListener('touchstart',start,{passive:true});b.addEventListener('touchend',end);b.addEventListener('mousedown',start);b.addEventListener('mouseup',end);b.addEventListener('mouseleave',end);
-  row.append(b,rb);msgs.append(row);msgs.scrollTop=msgs.scrollHeight;
+  row.append(b,rb);msgs.append(row);if(mine&&id)ownMsgRows.set(id,{row,seq:++ownMsgSeq});msgs.scrollTop=msgs.scrollHeight;if(!mine)markSeen(id);
 }
+
+// ---- voice messages (record -> preview -> send; not a call) ----
+const voiceUrls=new Set(); let playingAudio=null;
+function fmtDur(sec){sec=Math.max(0,Math.round(sec||0));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+function voicePlayer({url,duration}){
+  const wrap=document.createElement('div');wrap.className='voice';
+  const btn=document.createElement('button');btn.type='button';btn.className='voice-play';btn.textContent='▶';btn.setAttribute('aria-label','Play voice message');
+  const bars=document.createElement('div');bars.className='voice-bars';
+  const barEls=[];for(let i=0;i<24;i++){const bar=document.createElement('i');bar.style.height=(6+((i*37)%20))+'px';bars.append(bar);barEls.push(bar);}
+  const time=document.createElement('span');time.className='voice-time';time.textContent=fmtDur(duration);
+  const audio=new Audio(url);audio.preload='metadata';
+  const total=()=>Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:(duration||0);
+  function paint(){const t=total(),frac=t?Math.min(1,audio.currentTime/t):0;
+    barEls.forEach((bar,i)=>bar.classList.toggle('on',i<frac*barEls.length));
+    time.textContent=fmtDur(audio.paused&&audio.currentTime===0?t:audio.currentTime);}
+  btn.onclick=()=>{if(audio.paused){if(playingAudio&&playingAudio!==audio)playingAudio.pause();playingAudio=audio;audio.play().catch(()=>{});}else audio.pause();};
+  audio.onplay=()=>{btn.textContent='⏸';btn.setAttribute('aria-label','Pause voice message');};
+  audio.onpause=()=>{btn.textContent='▶';paint();};
+  audio.onended=()=>{btn.textContent='▶';audio.currentTime=0;paint();};
+  audio.ontimeupdate=paint;audio.onloadedmetadata=paint;
+  wrap.append(btn,bars,time);return wrap;
+}
+function blobFromBase64(data,mime){const bin=atob(data),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime});}
+let recorder=null,recStream=null,recChunks=[],recStart=0,recTick=null,recCancelled=false,recPreview=null;
+const micBtn=$('#micBtn'),voiceBar=$('#voiceBar');
+function updateMic(){micBtn.disabled=!matched||!!recPreview;micBtn.classList.toggle('recording',!!recorder);}
+function stopRecStream(){if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}}
+function hideVoiceBar(){voiceBar.className='';voiceBar.innerHTML='';}
+function discardRecording(){
+  recCancelled=true;clearInterval(recTick);
+  if(recorder&&recorder.state!=='inactive'){try{recorder.stop();}catch{}}
+  recorder=null;stopRecStream();recChunks=[];
+  if(recPreview){URL.revokeObjectURL(recPreview.url);voiceUrls.delete(recPreview.url);recPreview=null;}
+  hideVoiceBar();updateMic();
+}
+function clearMsgs(){
+  discardRecording();
+  if(playingAudio){playingAudio.pause();playingAudio=null;}
+  voiceUrls.forEach(u=>URL.revokeObjectURL(u));voiceUrls.clear();
+  ownMsgRows.clear();pendingSeen.clear();lastSeenSeq=0;
+  msgs.innerHTML='';
+}
+function showRecordingBar(){
+  voiceBar.innerHTML='';
+  const dot=document.createElement('span');dot.className='rec-dot';
+  const time=document.createElement('span');time.className='vtime';time.id='recTime';time.textContent='0:00';
+  const label=document.createElement('span');label.textContent='Recording…';
+  const spacer=document.createElement('span');spacer.className='spacer';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=discardRecording;
+  const stop=document.createElement('button');stop.type='button';stop.className='primary';stop.textContent='Stop';stop.onclick=stopRecording;
+  voiceBar.append(dot,time,label,spacer,cancel,stop);voiceBar.className='show';
+}
+function showPreviewBar(){
+  voiceBar.innerHTML='';
+  const player=voicePlayer(recPreview);
+  const spacer=document.createElement('span');spacer.className='spacer';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=discardRecording;
+  const sendBtn=document.createElement('button');sendBtn.type='button';sendBtn.className='primary';sendBtn.textContent='Send';sendBtn.onclick=sendVoice;
+  voiceBar.append(player,spacer,cancel,sendBtn);voiceBar.className='show';
+}
+function stopRecording(){if(recorder&&recorder.state!=='inactive')recorder.stop();}
+async function startRecording(){
+  if(!matched||recorder||recPreview)return;
+  if(!navigator.mediaDevices||!window.MediaRecorder){sys('Voice message not supported here.');return;}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}
+  catch{sys('Microphone permission denied.');return;}
+  if(!matched){stream.getTracks().forEach(t=>t.stop());return;}
+  const candidates=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg'];
+  const mime=candidates.find(m=>MediaRecorder.isTypeSupported(m))||'';
+  recStream=stream;recChunks=[];recCancelled=false;
+  try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:64000}:{audioBitsPerSecond:64000});}
+  catch{stopRecStream();sys('Voice message not supported here.');return;}
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data);};
+  recorder.onstop=()=>{
+    clearInterval(recTick);stopRecStream();
+    const duration=Math.min(60,(Date.now()-recStart)/1000);
+    const blob=new Blob(recChunks,{type:(recorder.mimeType||mime||'audio/webm').split(';')[0]});
+    recorder=null;recChunks=[];
+    if(recCancelled||!blob.size||duration<0.4){hideVoiceBar();updateMic();return;}
+    if(blob.size>1536*1024){sys('Voice message too large.');hideVoiceBar();updateMic();return;}
+    const url=URL.createObjectURL(blob);voiceUrls.add(url);
+    recPreview={blob,url,mime:blob.type,duration};
+    showPreviewBar();updateMic();
+  };
+  recStart=Date.now();recorder.start(250);showRecordingBar();updateMic();
+  recTick=setInterval(()=>{
+    const elapsed=(Date.now()-recStart)/1000,el=$('#recTime');
+    if(el)el.textContent=fmtDur(elapsed);
+    if(elapsed>=60)stopRecording();
+  },200);
+}
+function sendVoice(){
+  if(!recPreview||!matched)return;
+  const {blob,url,mime,duration}=recPreview;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const data=String(reader.result).split(',')[1]||'';
+    const id=newMsgId();addMsg({id,voice:{url,duration},quote,mine:true});
+    send({type:'voice',id,mime,data,duration:Math.round(duration*10)/10,quote});
+    recPreview=null;hideVoiceBar();clearQuote();updateMic();
+  };
+  reader.readAsDataURL(blob);
+}
+micBtn.onclick=()=>{recorder?stopRecording():startRecording();};
 function setQuote(t,mine){quote={text:t,mine};$('#quoteText').textContent='Replying: '+t;$('#quoteBar').style.display='flex';textEl.focus();}
 function clearQuote(){quote=null;$('#quoteBar').style.display='none';}
 $('#quoteCancel').onclick=clearQuote;
@@ -316,20 +449,22 @@ function connect(){
       const c=m.country?cleanCountryClient(m.country.code,m.country.name):null;
       if(c){myCountry=c;setOwnRegion();}}
     if(m.type==='online')setOnline(m.online);
-    if(m.type==='waiting'){setOnline(m.online);matched=false;setStrangerRegion(null);setStatus('Ochena manush tukairam…');if(!msgs.dataset.waiting){sys('Ek ochena manush tukairam, ektu opekkha koro…');msgs.dataset.waiting=1;}}
-    if(m.type==='matched'){matched=true;setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connect oigese • '+((m.partner&&m.partner.lang)||''));sys('Ochena manush connect oigese. Salaam diya adda shuru koro 👋');textEl.focus();}
-    if(m.type==='resumed'){matched=true;setOnline(m.online);if(m.partner)setStrangerRegion(m.partner.country);setStatus('Abar connect oigese');sys('Abar connect oigese.');}
-    if(m.type==='resume_failed'){matched=false;if(inChat)joinChat();}
-    if(m.type==='message'){hideTyping();addMsg({text:m.text,quote:m.quote,mine:false});}
-    if(m.type==='gif'){hideTyping();addMsg({gif:m.url,title:m.title,quote:m.quote,mine:false});}
+    if(m.type==='waiting'){setOnline(m.online);matched=false;discardRecording();updateMic();setStrangerRegion(null);setStatus('Ochena manush tukairam…');if(!msgs.dataset.waiting){sys('Ek ochena manush tukairam, ektu opekkha koro…');msgs.dataset.waiting=1;}}
+    if(m.type==='matched'){matched=true;setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;clearMsgs();updateMic();setStatus('Connect oigese • '+((m.partner&&m.partner.lang)||''));sys('Ochena manush connect oigese. Salaam diya adda shuru koro 👋');textEl.focus();}
+    if(m.type==='resumed'){matched=true;updateMic();setOnline(m.online);if(m.partner)setStrangerRegion(m.partner.country);setStatus('Abar connect oigese');sys('Abar connect oigese.');}
+    if(m.type==='resume_failed'){matched=false;updateMic();if(inChat)joinChat();}
+    if(m.type==='message'){hideTyping();addMsg({id:m.id,text:m.text,quote:m.quote,mine:false});}
+    if(m.type==='gif'){hideTyping();addMsg({id:m.id,gif:m.url,title:m.title,quote:m.quote,mine:false});}
+    if(m.type==='voice'){hideTyping();try{const url=URL.createObjectURL(blobFromBase64(m.data,m.mime));voiceUrls.add(url);addMsg({id:m.id,voice:{url,duration:m.duration},quote:m.quote,mine:false});}catch{sys('Voice message could not load.');}}
+    if(m.type==='seen')showSeen(m.id);
     if(m.type==='typing'){$('#typing').style.display='block';}
     if(m.type==='stop_typing')hideTyping();
     if(m.type==='stranger_weak_signal'){setStatus('Tar signal durbol, abar connect oiyar chesta choler…');sys('Tar signal durbol, abar connect oiyar chesta choler…');}
     if(m.type==='stranger_reconnected'){setStatus('Connect oigese');sys('Ochena manush abar aise.');}
-    if(m.type==='stranger_left'){matched=false;setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Chat shesh');sys('Ochena manush chat taki gesegi.');const b=document.createElement('button');b.className='chip on';b.textContent='Aro ekta adda';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
+    if(m.type==='stranger_left'){matched=false;discardRecording();updateMic();setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Chat shesh');sys('Ochena manush chat taki gesegi.');const b=document.createElement('button');b.className='chip on';b.textContent='Aro ekta adda';b.style.alignSelf='center';b.onclick=()=>{clearMsgs();joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
     if(m.type==='reported')sys('Report gesegi, dhonnobad.');
     if(m.type==='admin_notice')showNotice(m.text);
-    if(m.type==='kicked'||m.type==='banned'){adminStopped=true;matched=false;hideTyping();closeGifSheet();setStatus(m.message);showNotice(m.message);if(inChat)sys(m.message);}
+    if(m.type==='kicked'||m.type==='banned'){adminStopped=true;matched=false;discardRecording();updateMic();hideTyping();closeGifSheet();setStatus(m.message);showNotice(m.message);if(inChat)sys(m.message);}
     if(m.type==='error')sys(m.message);
   };
   ws.onclose=()=>{ if(adminStopped)return; if(inChat)setStatus('Abar connect oiyar chesta choler…');setTimeout(connect,1500); };
@@ -339,7 +474,7 @@ $('#startBtn').onclick=()=>{inChat=true;$('#landing').style.display='none';$('#c
 
 $('#composer').onsubmit=e=>{
   e.preventDefault();const t=textEl.value.trim();if(!t||!matched)return;
-  addMsg({text:t,quote,mine:true});send({type:'message',text:t,quote});textEl.value='';clearQuote();send({type:'stop_typing'});
+  const id=newMsgId();addMsg({id,text:t,quote,mine:true});send({type:'message',id,text:t,quote});textEl.value='';clearQuote();send({type:'stop_typing'});
 };
 textEl.addEventListener('input',()=>{send({type:'typing'});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:'stop_typing'}),1200);});
 
@@ -348,8 +483,17 @@ nextBtn.onclick=()=>{
   if(!sureArmed){sureArmed=true;nextBtn.textContent='Sure ni?';nextBtn.classList.add('sure');
     setTimeout(()=>{sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');},3000);return;}
   sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
-  matched=false;setStrangerRegion(null);msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Ochena manush tukairam…');send({type:'next',country:myCountry,token:getToken()});
+  matched=false;setStrangerRegion(null);clearMsgs();clearQuote();closeGifSheet();updateMic();setStatus('Ochena manush tukairam…');send({type:'next',country:myCountry,token:getToken()});
 };
+
+function goHome(){
+  if(inChat)send({type:'leave'});
+  inChat=false;matched=false;sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
+  clearMsgs();clearQuote();closeGifSheet();hideTyping();updateMic();setStrangerRegion(null);
+  $('#chat').classList.remove('open');$('#landing').style.display='';
+  window.scrollTo(0,0);
+}
+$$('.logo').forEach(e=>e.onclick=goHome);
 
 // emoji picker
 const EMOJIS='😭 😂 🥲 😊 😍 🤣 😅 🙃 😴 🤔 👀 🔥 💯 ❤️ 🫶 👍 👏 🙏 ☕ 🌧️ 🌙 ⭐ 🎵 ⚽ 🍵 😎 🤯 🥹 😏 🫠 💀 ✨'.split(' ');
@@ -414,7 +558,7 @@ async function loadGifs(q){
   if(!gifs.length){grid.innerHTML='<div class="gif-empty">Kuno GIF milse na 😭</div>';return;}
   gifs.forEach(g=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Send GIF: '+g.title);
     const img=document.createElement('img');img.loading='lazy';img.src=g.preview||g.url;img.alt=g.title;img.onerror=()=>b.remove();b.append(img);
-    b.onclick=()=>{if(!matched)return;closeGifSheet();addMsg({gif:g.url,title:g.title,quote,mine:true});send({type:'gif',url:g.url,title:g.title,quote});clearQuote();};
+    b.onclick=()=>{if(!matched)return;closeGifSheet();const id=newMsgId();addMsg({id,gif:g.url,title:g.title,quote,mine:true});send({type:'gif',id,url:g.url,title:g.title,quote});clearQuote();};
     grid.append(b);});
 }
 
