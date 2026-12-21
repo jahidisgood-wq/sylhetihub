@@ -53,6 +53,37 @@ function validGifUrl(u) {
 }
 function removeFromQueue(c) { const i = queue.indexOf(c); if (i >= 0) queue.splice(i, 1); }
 
+// Region (country only — IPs are never stored or shared)
+function countryNameFor(code) {
+  try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; }
+  catch { return code; }
+}
+function cleanCountry(code, name) {
+  const cc = String(code || '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc) || cc === 'XX' || cc === 'T1') return null;
+  let nm = cleanText(name, 56).replace(/[<>"'`]/g, '').trim();
+  if (!nm || !/[A-Za-z]/.test(nm)) nm = countryNameFor(cc);
+  return { code: cc, name: nm };
+}
+function countryFromHeaders(req) {
+  const h = req.headers || {};
+  for (const key of ['cf-ipcountry', 'x-vercel-ip-country', 'x-country-code', 'x-geo-country', 'cloudfront-viewer-country']) {
+    const c = cleanCountry(h[key]);
+    if (c) return c;
+  }
+  return null;
+}
+function partnerInfo(c) {
+  if (!c) return { lang: null, interests: [], country: null };
+  return { lang: c.lang, interests: c.interests, country: c.country || null };
+}
+function applyClientCountry(c, m) {
+  if (c.countryFromHeader) return; // trusted server header wins over client claim
+  const incoming = m && typeof m.country === 'object' ? m.country : {};
+  const cleaned = cleanCountry(incoming.code || m?.countryCode, incoming.name || m?.countryName);
+  if (cleaned) c.country = cleaned;
+}
+
 function tryMatch() {
   while (queue.length >= 2) {
     const a = queue.shift(), b = queue.shift();
@@ -60,8 +91,8 @@ function tryMatch() {
     if (!b.ws || b.ws.readyState !== 1) { queue.unshift(a); continue; }
     a.partner = b; b.partner = a; a.state = b.state = 'matched';
     a.roomId = b.roomId = crypto.randomUUID();
-    send(a, { type: 'matched', roomId: a.roomId, partner: { lang: b.lang, interests: b.interests } });
-    send(b, { type: 'matched', roomId: b.roomId, partner: { lang: a.lang, interests: a.interests } });
+    send(a, { type: 'matched', roomId: a.roomId, online: onlineCount(), partner: partnerInfo(b) });
+    send(b, { type: 'matched', roomId: b.roomId, online: onlineCount(), partner: partnerInfo(a) });
   }
   queue.forEach((c, i) => send(c, { type: 'waiting', position: i + 1, online: onlineCount() }));
 }
@@ -87,10 +118,12 @@ wss.on('connection', (ws, req) => {
   const c = {
     id: crypto.randomUUID(), token: crypto.randomUUID(), ws,
     state: 'idle', partner: null, roomId: null, lang: 'Banglish', interests: [],
-    msgTimes: [], alive: true, ip: req.socket.remoteAddress, disconnectTimer: null
+    msgTimes: [], alive: true, disconnectTimer: null,
+    country: countryFromHeaders(req), countryFromHeader: false
   };
+  c.countryFromHeader = !!c.country;
   clients.set(c.id, c); byToken.set(c.token, c);
-  send(c, { type: 'welcome', token: c.token, online: onlineCount() });
+  send(c, { type: 'welcome', token: c.token, online: onlineCount(), country: c.country });
   broadcastOnline();
 
   ws.on('pong', () => { c.alive = true; });
@@ -104,10 +137,10 @@ wss.on('connection', (ws, req) => {
       if (old && old !== c && old.state === 'matched' && old.partner) {
         clearTimeout(old.disconnectTimer);
         // move identity/state onto the new socket
-        Object.assign(c, { partner: old.partner, roomId: old.roomId, state: 'matched', lang: old.lang, interests: old.interests, token: old.token });
+        Object.assign(c, { partner: old.partner, roomId: old.roomId, state: 'matched', lang: old.lang, interests: old.interests, token: old.token, country: old.country || c.country, countryFromHeader: old.countryFromHeader || c.countryFromHeader });
         if (c.partner) c.partner.partner = c;
         byToken.set(c.token, c); clients.delete(old.id); broadcastOnline();
-        send(c, { type: 'resumed', roomId: c.roomId, partner: { lang: c.partner?.lang, interests: c.partner?.interests || [] } });
+        send(c, { type: 'resumed', roomId: c.roomId, online: onlineCount(), partner: partnerInfo(c.partner) });
         send(c.partner, { type: 'stranger_reconnected' });
       } else send(c, { type: 'resume_failed' });
       return;
@@ -117,6 +150,7 @@ wss.on('connection', (ws, req) => {
       if (m.ageConfirmed !== true) return send(c, { type: 'error', message: 'Adults only (18+).' });
       c.lang = LANGS.has(m.lang) ? m.lang : 'Banglish';
       c.interests = Array.isArray(m.interests) ? m.interests.map(x => cleanText(x, 24)).filter(Boolean).slice(0, 6) : [];
+      applyClientCountry(c, m);
       joinQueue(c); return;
     }
 
@@ -142,6 +176,7 @@ wss.on('connection', (ws, req) => {
     if (m.type === 'typing' || m.type === 'stop_typing') { if (c.partner) send(c.partner, { type: m.type }); return; }
 
     if (m.type === 'next') {           // leave current, find a new stranger
+      applyClientCountry(c, m);
       removeFromQueue(c); endMatch(c, { reason: 'next' }); joinQueue(c); return;
     }
     if (m.type === 'leave') { removeFromQueue(c); endMatch(c, { reason: 'left' }); c.state = 'idle'; return; }
