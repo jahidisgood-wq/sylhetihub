@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>SylhetiHub Admin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23145c3a' d='M8 10h48a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H28L12 62V50H8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z'/%3E%3Cpath fill='%23f2b33d' d='M32 14c8 6 10 14 4 24-9-2-15-10-13-21 3 0 7-2 9-6z'/%3E%3C/svg%3E">
+<style>
+:root{--green:#145c3a;--deep:#0b3d27;--marigold:#f2b33d;--cream:#fff8ec;--ink:#17301f;--muted:#6b7a6e;--card:#ffffff;--line:#e5ddcb;--red:#d64541}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink);padding:18px 14px 40px}
+button{font:inherit;cursor:pointer}input,textarea{font:inherit}
+.wrap{max-width:980px;margin:0 auto}
+.head{display:flex;align-items:center;gap:12px;background:linear-gradient(165deg,#176847,#0b3d27 70%);color:#fff8ec;border-radius:20px;padding:18px 20px}
+.head h1{font-size:22px;margin:0;letter-spacing:-.02em}.head .hub{color:var(--marigold)}
+.head .sub{opacity:.85;font-size:13px;margin-top:3px}
+.head .spacer{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+.card h2{margin:0 0 12px;font-size:16px}
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px}
+.btn.primary{background:var(--marigold);border-color:var(--marigold);color:#2a1c00}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.small{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#loginCard{max-width:420px;margin:16px auto 0}
+#loginCard input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;outline:none;margin:8px 0 12px}
+#loginCard .btn{width:100%}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font-size:30px;color:var(--green)}
+.stat span{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 8px;border-bottom:1.5px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--cream);border:1px solid var(--line)}
+.pill.matched{background:#dcf2e3;border-color:#a7d8b8;color:var(--deep)}
+.pill.waiting{background:#fdeecb;border-color:#f2d492;color:#6b4d00}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.rowitem{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rowitem:last-child{border-bottom:0}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px;outline:none;resize:vertical;min-height:64px}
+.notice-row{display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap}
+#panel{display:none}
+#toast{display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff8ec;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:30;max-width:92vw;text-align:center}
+#toast.show{display:block}
+@media(max-width:560px){.head h1{font-size:19px}td,th{padding:8px 5px}}
+</style></head><body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <h1>Sylheti<span class="hub">Hub</span> Admin</h1>
+      <div class="sub">Secret panel. Public users never see this page.</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="rolePill" style="display:none"></span>
+    <button class="btn" id="logoutBtn" style="display:none;background:transparent;color:#fff8ec;border-color:rgba(255,248,236,.4)">Logout</button>
+  </div>
+
+  <div class="card" id="loginCard">
+    <h2>Admin login</h2>
+    <div class="muted">Enter your admin password. Jahid and his friend each have their own password.</div>
+    <form id="loginForm">
+      <input type="password" id="password" placeholder="Admin password" autocomplete="current-password" required>
+      <button class="btn primary" id="loginBtn" type="submit">Login</button>
+    </form>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div id="panel">
+    <div class="card">
+      <h2>Live now <span class="muted">(auto-refresh every 5 seconds)</span></h2>
+      <div class="stats">
+        <div class="stat"><b id="stOnline">–</b><span>Online</span></div>
+        <div class="stat"><b id="stWaiting">–</b><span>Waiting</span></div>
+        <div class="stat"><b id="stPairs">–</b><span>Matched pairs</span></div>
+        <div class="stat"><b id="stReports">–</b><span>Reports</span></div>
+        <div class="stat"><b id="stBans">–</b><span>Active bans</span></div>
+      </div>
+      <h2 style="margin-top:18px">Countries</h2>
+      <div id="countries" class="muted">–</div>
+    </div>
+
+    <div class="card">
+      <h2>Send notice to everyone online</h2>
+      <textarea id="noticeText" maxlength="200" placeholder="Short notice, max 200 characters. Everyone online will see it."></textarea>
+      <div class="notice-row">
+        <button class="btn primary" id="noticeBtn">Send notice</button>
+        <span class="muted" id="noticeInfo"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>People online (anonymous)</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>ID</th><th>Country</th><th>Language</th><th>State</th><th>Online for</th><th>Actions</th></tr></thead>
+        <tbody id="clientsBody"></tbody>
+      </table></div>
+      <div class="muted" id="noClients" style="display:none">Nobody online right now.</div>
+    </div>
+
+    <div class="card">
+      <h2>Recent reports</h2>
+      <div id="reportsList"></div>
+      <div class="muted" id="noReports" style="display:none">No reports yet. Reports are kept in memory only and reset when the server restarts.</div>
+    </div>
+
+    <div class="card">
+      <h2>Active bans</h2>
+      <div id="bansList"></div>
+      <div class="muted" id="noBans" style="display:none">No active bans. A ban blocks that browser's token for 24 hours; clearing site storage bypasses it (no IP bans, by design).</div>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+// Same rule as the public page: on Vercel talk to the Railway backend,
+// on Railway/localhost stay same-origin.
+const BACKEND=location.hostname.endsWith('.vercel.app')?'https://sylhetihub-production.up.railway.app':'';
+let token=sessionStorage.getItem('sh_admin_token')||'';
+let refreshTimer=null,toastTimer=null;
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500);}
+function flagEmoji(code){return /^[A-Z]{2}$/.test(code||'')?String.fromCodePoint(...[...code].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'🌐';}
+function fmtDuration(sec){if(sec<60)return sec+'s';const m=Math.floor(sec/60);if(m<60)return m+'m '+(sec%60)+'s';return Math.floor(m/60)+'h '+(m%60)+'m';}
+function esc(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML;}
+
+async function api(path,opts={}){
+  const r=await fetch(BACKEND+path,{
+    method:opts.method||'GET',
+    headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+    body:opts.body?JSON.stringify(opts.body):undefined
+  });
+  let data={};try{data=await r.json();}catch{}
+  if(r.status===401&&path!=='/api/admin/login'){logout(false);throw new Error('Session expired, login again.');}
+  if(!r.ok)throw new Error(data.error||('HTTP '+r.status));
+  return data;
+}
+
+function showPanel(role){
+  $('#loginCard').style.display='none';
+  $('#panel').style.display='block';
+  $('#logoutBtn').style.display='';
+  const pill=$('#rolePill');pill.style.display='';pill.textContent=role==='owner'?'👑 Owner':'🛡️ Admin';
+  refresh();
+  clearInterval(refreshTimer);refreshTimer=setInterval(refresh,5000);
+}
+function logout(callApi=true){
+  if(callApi&&token)api('/api/admin/logout',{method:'POST'}).catch(()=>{});
+  token='';sessionStorage.removeItem('sh_admin_token');
+  clearInterval(refreshTimer);
+  $('#panel').style.display='none';
+  $('#loginCard').style.display='';
+  $('#logoutBtn').style.display='none';
+  $('#rolePill').style.display='none';
+}
+$('#logoutBtn').onclick=()=>logout(true);
+
+$('#loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const btn=$('#loginBtn'),err=$('#loginErr');
+  err.textContent='';btn.disabled=true;btn.textContent='Checking…';
+  try{
+    const r=await fetch(BACKEND+'/api/admin/login',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({password:$('#password').value})
+    });
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok){
+      err.textContent=data.error==='admin_disabled'?'Admin is not set up yet (passwords not set on the server).'
+        :data.error==='too_many_attempts'?'Too many wrong tries. Wait 10 minutes and try again.'
+        :'Wrong password.';
+      return;
+    }
+    token=data.token;sessionStorage.setItem('sh_admin_token',token);
+    $('#password').value='';
+    showPanel(data.role);
+  }catch{err.textContent='Could not reach the server. Try again.';}
+  finally{btn.disabled=false;btn.textContent='Login';}
+};
+
+async function refresh(){
+  if(!token)return;
+  try{render(await api('/api/admin/stats'));}
+  catch(e){if(token)toast(e.message);}
+}
+function render(d){
+  $('#stOnline').textContent=d.online;
+  $('#stWaiting').textContent=d.waiting;
+  $('#stPairs').textContent=d.matchedPairs;
+  $('#stReports').textContent=d.reports.length;
+  $('#stBans').textContent=d.bans.length;
+  $('#countries').innerHTML=d.countries.length
+    ? d.countries.map(c=>`<span class="pill">${flagEmoji(c.code)} ${esc(c.name)} · ${c.count}</span>`).join(' ')
+    : 'Nobody online.';
+  // clients
+  const body=$('#clientsBody');body.innerHTML='';
+  $('#noClients').style.display=d.clients.length?'none':'';
+  for(const c of d.clients){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><code>${esc(c.shortId)}</code></td>
+      <td>${c.country?flagEmoji(c.country.code)+' '+esc(c.country.name):'🌐 Unknown'}</td>
+      <td>${esc(c.lang)}</td>
+      <td><span class="pill ${esc(c.state)}">${esc(c.state)}</span></td>
+      <td>${fmtDuration(c.connectedSec)}</td>`;
+    const td=document.createElement('td');td.className='actions';
+    const kick=document.createElement('button');kick.className='btn small';kick.textContent='Kick';
+    kick.onclick=()=>act('/api/admin/kick',{clientId:c.id},'Kick '+c.shortId+'? Their chat will end.','Kicked '+c.shortId);
+    const ban=document.createElement('button');ban.className='btn small danger';ban.textContent='Ban 24h';
+    ban.onclick=()=>act('/api/admin/ban',{clientId:c.id,hours:24},'Ban '+c.shortId+' for 24 hours?','Banned '+c.shortId+' for 24h');
+    td.append(kick,ban);tr.append(td);body.append(tr);
+  }
+  // reports
+  const rl=$('#reportsList');rl.innerHTML='';
+  $('#noReports').style.display=d.reports.length?'none':'';
+  for(const r of d.reports){
+    const div=document.createElement('div');div.className='rowitem';
+    const when=new Date(r.at).toLocaleString();
+    div.innerHTML=`<div><b>${esc(r.reason)}</b><div class="muted">${esc(when)} · reported <code>${esc(r.reportedShortId||'?')}</code>${r.reportedOnline?' (still online)':' (offline)'}</div></div>`;
+    if(r.reportedOnline&&r.reportedClientId){
+      const wrap=document.createElement('div');wrap.className='actions';
+      const kick=document.createElement('button');kick.className='btn small';kick.textContent='Kick reported';
+      kick.onclick=()=>act('/api/admin/kick',{clientId:r.reportedClientId},'Kick the reported person?','Kicked reported person');
+      const ban=document.createElement('button');ban.className='btn small danger';ban.textContent='Ban 24h';
+      ban.onclick=()=>act('/api/admin/ban',{clientId:r.reportedClientId,hours:24},'Ban the reported person for 24 hours?','Banned reported person for 24h');
+      wrap.append(kick,ban);div.append(wrap);
+    }
+    rl.append(div);
+  }
+  // bans
+  const bl=$('#bansList');bl.innerHTML='';
+  $('#noBans').style.display=d.bans.length?'none':'';
+  for(const b of d.bans){
+    const div=document.createElement('div');div.className='rowitem';
+    div.innerHTML=`<div>Ban <code>${esc(b.id)}</code><div class="muted">Ends ${esc(new Date(b.expiresAt).toLocaleString())}</div></div>`;
+    const unban=document.createElement('button');unban.className='btn small';unban.textContent='Unban';
+    unban.onclick=()=>act('/api/admin/unban',{banId:b.id},'Remove this ban?','Ban removed');
+    div.append(unban);bl.append(div);
+  }
+}
+async function act(path,body,confirmText,doneText){
+  if(!confirm(confirmText))return;
+  try{await api(path,{method:'POST',body});toast(doneText);refresh();}
+  catch(e){toast(e.message);}
+}
+$('#noticeBtn').onclick=async()=>{
+  const text=$('#noticeText').value.trim();
+  if(!text){toast('Write a notice first.');return;}
+  if(!confirm('Send this notice to everyone online?'))return;
+  try{
+    const d=await api('/api/admin/notice',{method:'POST',body:{text}});
+    $('#noticeText').value='';
+    $('#noticeInfo').textContent='Sent to '+d.sent+' people.';
+    toast('Notice sent to '+d.sent+' people');
+  }catch(e){toast(e.message);}
+};
+
+// Already logged in this tab? Verify the token and go straight to the panel.
+if(token){
+  api('/api/admin/stats').then(d=>showPanel(d.role)).catch(()=>{token='';sessionStorage.removeItem('sh_admin_token');});
+}
+</script></body></html>

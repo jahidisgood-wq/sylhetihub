@@ -59,6 +59,9 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 #nextBtn{background:var(--marigold);border:0;color:#2a1c00;font-weight:900;padding:10px 18px;border-radius:999px}
 #nextBtn.sure{background:#d64541;color:#fff}
 #msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px}
+#noticeBanner{display:none;position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;max-width:min(92vw,560px);background:var(--marigold);color:#2a1c00;font-weight:700;font-size:14px;line-height:1.45;padding:12px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center}
+#noticeBanner.show{display:block}
+.sys.notice{background:var(--marigold);color:#2a1c00;font-weight:700}
 .sys{align-self:center;background:var(--bubble-them);color:var(--muted);font-size:12.5px;padding:6px 12px;border-radius:999px;text-align:center}
 .row{display:flex;align-items:flex-end;gap:6px;max-width:82%}
 .row.me{align-self:flex-end;flex-direction:row-reverse}
@@ -141,6 +144,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 }
 </style></head><body>
 
+<div id="noticeBanner" role="status" aria-live="polite"></div>
 <section id="landing">
   <div class="topbar">
     <div class="logo" aria-label="SylhetiHub"></div>
@@ -234,7 +238,10 @@ let lang='Banglish'; const picked=new Set();
 ['Cha adda','Music','Movies','K-drama','Anime','Memes','Football','Kobita','Raitor adda','Would you rather'].forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=i;b.onclick=()=>{picked.has(i)?picked.delete(i):picked.add(i);b.classList.toggle('on');};$('#interests').append(b);});
 $('#ageBox').onchange=e=>$('#startBtn').disabled=!e.target.checked;
 
-let ws,matched=false,quote=null,sureArmed=false,typingTimer,reportReason='Abuse / harassment',inChat=false;
+let ws,matched=false,quote=null,sureArmed=false,typingTimer,reportReason='Abuse / harassment',inChat=false,adminStopped=false,noticeTimer;
+function getToken(){try{return localStorage.getItem('sh_token')||sessionStorage.getItem('sh_token');}catch{return null;}}
+function setToken(t){try{localStorage.setItem('sh_token',t);}catch{}}
+function showNotice(t){const b=$('#noticeBanner');b.textContent='📣 '+t;b.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>b.classList.remove('show'),12000);if(inChat){const d=document.createElement('div');d.className='sys notice';d.textContent='📣 '+t;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;}}
 let myCountry=null; // {code,name} only; IP is never sent or stored
 function setOnline(n){if(Number.isFinite(n)){$('#onlineCount').textContent=n;$('#chatOnlineCount').textContent=n;}}
 function flagEmoji(code){return /^[A-Z]{2}$/.test(code||'')?String.fromCodePoint(...[...code].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'🌐';}
@@ -293,19 +300,19 @@ function clearQuote(){quote=null;$('#quoteBar').style.display='none';}
 $('#quoteCancel').onclick=clearQuote;
 
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
-function joinChat(){send({type:'join',lang,interests:[...picked],ageConfirmed:true,country:myCountry});}
+function joinChat(){send({type:'join',lang,interests:[...picked],ageConfirmed:true,country:myCountry,token:getToken()});}
 function connect(){
   if(ws&&(ws.readyState===0||ws.readyState===1))return;
   ws=new WebSocket(WS_URL);
   ws.onopen=()=>{
     if(!inChat)return; // homepage presence only; counts as active, not in queue
-    const token=sessionStorage.getItem('sh_token');
+    const token=getToken();
     if(token&&matched)send({type:'resume',token});
     else joinChat();
   };
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
-    if(m.type==='welcome'){sessionStorage.setItem('sh_token',m.token);setOnline(m.online);
+    if(m.type==='welcome'){const existing=getToken();if(existing&&existing!==m.token)send({type:'identify',token:existing});else setToken(m.token);setOnline(m.online);
       const c=m.country?cleanCountryClient(m.country.code,m.country.name):null;
       if(c){myCountry=c;setOwnRegion();}}
     if(m.type==='online')setOnline(m.online);
@@ -321,9 +328,11 @@ function connect(){
     if(m.type==='stranger_reconnected'){setStatus('Connect oigese');sys('Ochena manush abar aise.');}
     if(m.type==='stranger_left'){matched=false;setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Chat shesh');sys('Ochena manush chat taki gesegi.');const b=document.createElement('button');b.className='chip on';b.textContent='Aro ekta adda';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
     if(m.type==='reported')sys('Report gesegi, dhonnobad.');
+    if(m.type==='admin_notice')showNotice(m.text);
+    if(m.type==='kicked'||m.type==='banned'){adminStopped=true;matched=false;hideTyping();closeGifSheet();setStatus(m.message);showNotice(m.message);if(inChat)sys(m.message);}
     if(m.type==='error')sys(m.message);
   };
-  ws.onclose=()=>{ if(inChat)setStatus('Abar connect oiyar chesta choler…');setTimeout(connect,1500); };
+  ws.onclose=()=>{ if(adminStopped)return; if(inChat)setStatus('Abar connect oiyar chesta choler…');setTimeout(connect,1500); };
 }
 function hideTyping(){$('#typing').style.display='none';}
 $('#startBtn').onclick=()=>{inChat=true;$('#landing').style.display='none';$('#chat').classList.add('open');setStatus('Connect oiyar…');if(ws&&ws.readyState===1)joinChat();else connect();};
@@ -339,7 +348,7 @@ nextBtn.onclick=()=>{
   if(!sureArmed){sureArmed=true;nextBtn.textContent='Sure ni?';nextBtn.classList.add('sure');
     setTimeout(()=>{sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');},3000);return;}
   sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
-  matched=false;setStrangerRegion(null);msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Ochena manush tukairam…');send({type:'next',country:myCountry});
+  matched=false;setStrangerRegion(null);msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Ochena manush tukairam…');send({type:'next',country:myCountry,token:getToken()});
 };
 
 // emoji picker
