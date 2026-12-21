@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SylhetiHub — Cha adda, ek ochena manushor loge</title>
 <meta name="description" content="SylhetiHub: ek ochena manushor loge anonymous cha adda. Khali 18+ or lagi.">
-<link rel="icon" type="image/png" href="logo.png">
+<link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="icon-192.png?v=2">
 <style>
 :root{--green:#145c3a;--deep:#0b3d27;--marigold:#f2b33d;--cream:#fff8ec;--ink:#17301f;--muted:#6b7a6e;--card:#ffffff;--line:#e5ddcb;--bubble-me:#145c3a;--bubble-them:#f1ead9}
 body.dark{--cream:#0e1a13;--ink:#eef5ee;--muted:#9db3a4;--card:#16261b;--line:#2a4032;--bubble-me:#1e7a4c;--bubble-them:#22392a}
@@ -249,7 +249,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // so the short link stays in the address bar; on Railway/localhost stay same-origin.
 const BACKEND=location.hostname.endsWith('.vercel.app')?'https://sylhetihub-production.up.railway.app':'';
 const WS_URL=BACKEND?'wss://sylhetihub-production.up.railway.app/ws':`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws`;
-const LOGO=`<img src="logo.png" alt="" aria-hidden="true"><span>Sylheti<span class="hub">Hub</span></span>`;
+const LOGO=`<img src="logo.png?v=2" alt="" aria-hidden="true"><span>Sylheti<span class="hub">Hub</span></span>`;
 $$('.logo').forEach(e=>e.innerHTML=LOGO);
 if(localStorage.theme==='dark')document.body.classList.add('dark');
 $$('.darkToggle').forEach(b=>b.onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.classList.contains('dark')?'dark':'light';});
