@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SylhetiHub — Cha adda, but with a stranger</title>
+<meta name="description" content="SylhetiHub: anonymous random stranger chat with a Sylheti cha-adda soul. Adults only.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23145c3a' d='M8 10h48a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H28L12 62V50H8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z'/%3E%3Cpath fill='%23f2b33d' d='M32 14c8 6 10 14 4 24-8-2-13-9-12-19 3 0 6-2 8-5z'/%3E%3C/svg%3E">
+<style>
+:root{--green:#145c3a;--deep:#0b3d27;--marigold:#f2b33d;--cream:#fff8ec;--ink:#17301f;--muted:#6b7a6e;--card:#ffffff;--line:#e5ddcb;--bubble-me:#145c3a;--bubble-them:#f1ead9}
+body.dark{--cream:#0e1a13;--ink:#eef5ee;--muted:#9db3a4;--card:#16261b;--line:#2a4032;--bubble-me:#1e7a4c;--bubble-them:#22392a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+button{font:inherit;cursor:pointer}input{font:inherit}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.02em}
+.logo svg{width:38px;height:38px;flex:none}.logo .hub{color:var(--marigold)}
+/* landing */
+#landing{min-height:100dvh;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
+.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:999px;width:40px;height:40px;font-size:18px;color:var(--ink)}
+.hero{flex:1;display:grid;grid-template-columns:1.15fr .85fr;gap:0;max-width:1080px;width:100%;margin:0 auto;padding:10px 18px 28px}
+.panel-green{position:relative;overflow:hidden;background:linear-gradient(165deg,#176847,#0b3d27 70%);color:#fff8ec;border-radius:28px 0 0 28px;padding:34px 30px;min-height:480px}
+.panel-green h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,5vw,54px);line-height:1.05;margin:18px 0 12px}
+.panel-green p{opacity:.88;max-width:42ch;line-height:1.55}
+.sun{position:absolute;right:34px;top:30px;width:74px;height:74px;border-radius:50%;background:var(--marigold);box-shadow:0 0 0 16px rgba(242,179,61,.18)}
+.hills{position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none}
+.sample{position:relative;z-index:2;margin-top:26px;display:grid;gap:8px;max-width:340px}
+.sample span{background:rgba(255,248,236,.94);color:#17301f;padding:9px 13px;border-radius:16px 16px 16px 4px;width:fit-content;font-size:14px}
+.sample span.me{justify-self:end;background:var(--marigold);border-radius:16px 16px 4px 16px}
+.panel-start{background:var(--card);border:1px solid var(--line);border-left:0;border-radius:0 28px 28px 0;padding:30px 26px}
+.panel-start h2{margin:4px 0 6px;font-size:22px}.sub{color:var(--muted);font-size:14px;line-height:1.5}
+.label{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.age{display:flex;gap:10px;align-items:flex-start;margin:22px 0;font-size:14px;line-height:1.45}
+.age input{width:20px;height:20px;accent-color:var(--green);margin-top:1px}
+#startBtn{width:100%;border:0;background:var(--marigold);color:#2a1c00;font-weight:900;font-size:17px;padding:16px;border-radius:999px}
+#startBtn:disabled{opacity:.45;cursor:not-allowed}
+.fine{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:14px}
+.online{font-size:13px;color:var(--muted);margin-top:10px}
+/* chat */
+#chat{display:none;height:100dvh;flex-direction:column;max-width:860px;margin:0 auto;position:relative;overflow:hidden}
+#chat.open{display:flex}
+.chat-head{background:var(--deep);color:#fff8ec;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.chat-head .logo{font-size:18px}.chat-head .logo svg{width:30px;height:30px}
+#status{font-size:12.5px;opacity:.85}
+.head-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.head-actions .iconbtn{background:transparent;border-color:rgba(255,248,236,.35);color:#fff8ec;width:36px;height:36px;font-size:15px}
+#nextBtn{background:var(--marigold);border:0;color:#2a1c00;font-weight:900;padding:10px 18px;border-radius:999px}
+#nextBtn.sure{background:#d64541;color:#fff}
+#msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:8px}
+.sys{align-self:center;background:var(--bubble-them);color:var(--muted);font-size:12.5px;padding:6px 12px;border-radius:999px;text-align:center}
+.row{display:flex;align-items:flex-end;gap:6px;max-width:82%}
+.row.me{align-self:flex-end;flex-direction:row-reverse}
+.bubble{padding:10px 14px;border-radius:18px 18px 18px 5px;background:var(--bubble-them);line-height:1.45;word-break:break-word;white-space:pre-wrap;user-select:none;-webkit-user-select:none}
+.row.me .bubble{background:var(--bubble-me);color:#fff;border-radius:18px 18px 5px 18px}
+.bubble img.gif{max-width:min(260px,65vw);border-radius:12px;display:block}
+.via{font-size:10.5px;opacity:.7;margin-top:4px}
+.quote{border-left:3px solid var(--marigold);padding:4px 8px;margin-bottom:6px;font-size:12.5px;opacity:.85;background:rgba(127,127,127,.14);border-radius:6px;white-space:pre-wrap}
+.replybtn{opacity:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:30px;height:30px;flex:none}
+.row:hover .replybtn{opacity:1}
+#typing{display:none;padding:0 18px 6px;color:var(--muted);font-size:13px;font-style:italic}
+#quoteBar{display:none;align-items:center;gap:10px;margin:0 12px;padding:8px 12px;background:var(--bubble-them);border-left:3px solid var(--marigold);border-radius:10px;font-size:13px}
+#quoteBar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quoteBar button{border:0;background:none;color:var(--ink);font-size:16px}
+.composer{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.composer .iconbtn{flex:none}
+#gifBtn{width:auto;padding:0 12px;font-weight:900;font-size:13px;letter-spacing:.04em}
+#text{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:13px 16px;outline:none;min-width:0}
+#sendBtn{background:var(--green);color:#fff;border:0;width:46px;height:46px;border-radius:50%;font-size:18px;flex:none}
+#sendBtn:disabled{opacity:.4}
+.picker{display:none;margin:0 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;max-height:46dvh;overflow:auto}
+.picker.open{display:block}
+.emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}
+.emoji-grid button{border:0;background:none;font-size:24px;padding:7px;border-radius:10px}
+.emoji-grid button:hover{background:var(--bubble-them)}
+/* GIF bottom sheet, Instagram style */
+.gif-backdrop{position:absolute;inset:0;background:rgba(4,18,11,.45);opacity:0;pointer-events:none;transition:opacity .28s ease;z-index:14}
+.gif-backdrop.open{opacity:1;pointer-events:auto}
+.gif-sheet{position:absolute;left:0;right:0;bottom:0;z-index:15;height:min(64dvh,580px);display:flex;flex-direction:column;background:linear-gradient(180deg,#143324,#0b2015);color:#fff8ec;border-radius:24px 24px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.45);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.72,.24,1);padding:8px 12px calc(10px + env(safe-area-inset-bottom));visibility:hidden}
+.gif-sheet.open{transform:translateY(0);visibility:visible}
+.gif-sheet.dragging{transition:none}
+.gif-handle{flex:none;width:44px;height:5px;border-radius:999px;background:rgba(255,248,236,.35);margin:2px auto 12px;touch-action:none;cursor:grab}
+.gif-sheet-head{flex:none;display:flex;align-items:center;gap:10px}
+.gif-search{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,248,236,.12);border:1px solid rgba(255,248,236,.08);border-radius:999px;padding:0 8px 0 14px;min-width:0}
+.gif-search svg{flex:none;opacity:.75}
+.gif-search input{flex:1;border:0;background:transparent;color:#fff8ec;padding:12px 0;outline:none;min-width:0;font-size:15px}
+.gif-search input::placeholder{color:rgba(255,248,236,.55)}
+#gifClear{flex:none;display:none;border:0;background:rgba(255,248,236,.18);color:#fff8ec;width:24px;height:24px;border-radius:50%;font-size:12px;line-height:1}
+#gifClear.show{display:block}
+.gif-close{flex:none;border:0;background:rgba(255,248,236,.12);color:#fff8ec;width:38px;height:38px;border-radius:50%;font-size:16px}
+.gif-cats{flex:none;display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:12px 2px 10px;-webkit-overflow-scrolling:touch}
+.gif-cats::-webkit-scrollbar{display:none}
+.gif-cats .chip{flex:none;border:1px solid rgba(255,248,236,.22);color:#fff8ec;padding:7px 14px;font-size:13px;background:rgba(255,248,236,.06)}
+.gif-cats .chip.on{background:var(--marigold);border-color:var(--marigold);color:#2a1c00;font-weight:800}
+.gif-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;border-radius:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.gif-scroll::-webkit-scrollbar{display:none}
+.gif-grid{column-count:3;column-gap:4px}
+.gif-grid button{display:block;width:100%;border:0;padding:0;margin:0 0 4px;background:#1d3a2a;border-radius:10px;overflow:hidden;break-inside:avoid;transition:transform .15s ease,opacity .15s ease}
+.gif-grid button:active{transform:scale(.96);opacity:.85}
+.gif-grid img{width:100%;height:auto;display:block;background:#1d3a2a}
+.gif-skel{break-inside:avoid;margin:0 0 4px;border-radius:10px;background:linear-gradient(100deg,#1d3a2a 40%,#2a4d38 50%,#1d3a2a 60%);background-size:200% 100%;animation:gifShimmer 1.1s infinite}
+@keyframes gifShimmer{to{background-position:-200% 0}}
+.gif-empty{column-span:all;text-align:center;color:rgba(255,248,236,.65);padding:36px 16px;font-size:14px}
+.powered{flex:none;font-size:10.5px;letter-spacing:.06em;color:rgba(255,248,236,.5);padding-top:8px;text-align:center}
+@media(max-width:520px){.gif-grid{column-count:2}.gif-sheet{height:min(68dvh,580px)}}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal.open{display:flex}
+.modal-card{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;max-width:400px;width:100%}
+.modal-card h3{margin:0 0 8px}.modal-card p{color:var(--muted);font-size:14px;line-height:1.5}
+.modal-card .chips{margin:14px 0}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink);padding:11px 18px;border-radius:999px;font-weight:700}
+.btn.primary{background:#d64541;border-color:#d64541;color:#fff}
+@media(max-width:760px){
+ .hero{grid-template-columns:1fr;padding:6px 14px 22px}
+ .panel-green{border-radius:24px 24px 0 0;min-height:0;padding:26px 22px 120px}
+ .panel-start{border-left:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px}
+ .row{max-width:90%}.replybtn{display:none}
+}
+</style></head><body>
+
+<section id="landing">
+  <div class="topbar">
+    <div class="logo" aria-label="SylhetiHub"></div>
+    <button class="iconbtn darkToggle" aria-label="Toggle dark mode">🌙</button>
+  </div>
+  <div class="hero">
+    <div class="panel-green">
+      <div class="sun"></div>
+      <h1>Cha adda,<br>but with a stranger.</h1>
+      <p>Ek cup cha, ekjon ochena manush, ar kichu kotha jeta shudhu ei adda tei thakbe. Anonymous, no sign-up, chat muche jay ber holei.</p>
+      <div class="sample"><span>kita kortaso? 😭</span><span class="me">cha khaitesi, tumi?</span><span>same same, adda jomse taile</span></div>
+      <svg class="hills" viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 90 Q150 30 300 80 T600 70 V170 H0Z" fill="#1e7a4c" opacity=".55"/>
+        <path d="M0 125 Q180 70 340 115 T600 110 V170 H0Z" fill="#145c3a" opacity=".8"/>
+        <path d="M0 155 Q200 115 400 145 T600 140 V170 H0Z" fill="#0b3d27"/>
+      </svg>
+    </div>
+    <div class="panel-start">
+      <h2>Start an adda</h2>
+      <div class="sub">Random ekjon stranger er sathe match hoba. Nam, number, kichui lagbe na.</div>
+      <div class="label">Language</div>
+      <div class="chips" id="langs"></div>
+      <div class="label">Interests</div>
+      <div class="chips" id="interests"></div>
+      <label class="age"><input type="checkbox" id="ageBox"><span>Ami confirm kortesi amar boyosh <b>18+</b>, ar ami bujhi eta anonymous stranger chat. Personal info share korbo na.</span></label>
+      <button id="startBtn" disabled>Start chatting</button>
+      <div class="online" id="online"></div>
+      <div class="fine">Adults only. Chats are not saved on the server — leave korlei muche jay. Keu kharap behave korle report kore Next chap dao.</div>
+    </div>
+  </div>
+</section>
+
+<section id="chat">
+  <div class="chat-head">
+    <div class="logo"></div>
+    <div><div style="font-weight:800;font-size:14px">Stranger</div><div id="status">Connecting…</div></div>
+    <div class="head-actions">
+      <button class="iconbtn darkToggle" aria-label="Toggle dark mode">🌙</button>
+      <button class="iconbtn" id="reportBtn" aria-label="Report stranger">⚑</button>
+      <button id="nextBtn">Next</button>
+    </div>
+  </div>
+  <div id="msgs"></div>
+  <div id="typing">stranger is typing…</div>
+  <div id="quoteBar"><span id="quoteText"></span><button id="quoteCancel" aria-label="Cancel reply">✕</button></div>
+  <div class="picker" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
+  <div class="gif-backdrop" id="gifBackdrop"></div>
+  <div class="gif-sheet" id="gifPicker" role="dialog" aria-label="GIF picker" aria-hidden="true">
+    <div class="gif-handle" id="gifHandle" aria-hidden="true"></div>
+    <div class="gif-sheet-head">
+      <div class="gif-search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff8ec" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="gifSearch" placeholder="Search GIPHY" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="gifClear" aria-label="Clear search">✕</button>
+      </div>
+      <button type="button" class="gif-close" id="gifClose" aria-label="Close GIF picker">✕</button>
+    </div>
+    <div class="gif-cats" id="gifCats"></div>
+    <div class="gif-scroll" id="gifScroll"><div class="gif-grid" id="gifGrid"></div></div>
+    <div class="powered">Powered by GIPHY</div>
+  </div>
+  <form class="composer" id="composer">
+    <button type="button" class="iconbtn" id="emojiBtn" aria-label="Emoji">😊</button>
+    <button type="button" class="iconbtn" id="gifBtn" aria-label="GIF" aria-expanded="false">GIF</button>
+    <input id="text" placeholder="Message likho…" autocomplete="off" maxlength="1000">
+    <button id="sendBtn" aria-label="Send">➤</button>
+  </form>
+</section>
+
+<div class="modal" id="reportModal"><div class="modal-card">
+  <h3>Report this stranger?</h3><p>Reason select koro. Report ta server log e jabe, chat save hobe na.</p>
+  <div class="chips" id="reportReasons"></div>
+  <div class="modal-actions"><button class="btn" id="reportCancel">Cancel</button><button class="btn primary" id="reportSend">Report</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#145c3a" d="M8 6h48a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H30L13 62V48H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z"/><path fill="#f2b33d" d="M33 12c9 7 11 16 4 27-9-2-15-10-13-21 3 0 7-2 9-6z"/><path stroke="#145c3a" stroke-width="2.4" fill="none" d="M30 38c2-8 5-15 10-21"/></svg><span>Sylheti<span class="hub">Hub</span></span>`;
+$$('.logo').forEach(e=>e.innerHTML=LOGO);
+if(localStorage.theme==='dark')document.body.classList.add('dark');
+$$('.darkToggle').forEach(b=>b.onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.classList.contains('dark')?'dark':'light';});
+
+let lang='Banglish'; const picked=new Set();
+['Banglish','Sylheti','English'].forEach(l=>{const b=document.createElement('button');b.className='chip'+(l===lang?' on':'');b.textContent=l;b.onclick=()=>{lang=l;$$('#langs .chip').forEach(x=>x.classList.toggle('on',x.textContent===l));};$('#langs').append(b);});
+['Cha adda','Music','Movies','K-drama','Anime','Memes','Football','Poetry','Late night talks','Would you rather'].forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=i;b.onclick=()=>{picked.has(i)?picked.delete(i):picked.add(i);b.classList.toggle('on');};$('#interests').append(b);});
+$('#ageBox').onchange=e=>$('#startBtn').disabled=!e.target.checked;
+
+let ws,matched=false,quote=null,sureArmed=false,typingTimer,reportReason='Abuse / harassment';
+const msgs=$('#msgs'),textEl=$('#text');
+function sys(t){const d=document.createElement('div');d.className='sys';d.textContent=t;msgs.append(d);msgs.scrollTop=msgs.scrollHeight;}
+function setStatus(t){$('#status').textContent=t;}
+function addMsg({text,gif,title,quote:q,mine}){
+  const row=document.createElement('div');row.className='row'+(mine?' me':'');
+  const b=document.createElement('div');b.className='bubble';
+  if(q){const qd=document.createElement('div');qd.className='quote';qd.textContent=q.text;b.append(qd);}
+  if(gif){const img=document.createElement('img');img.className='gif';img.src=gif;img.alt=title||'GIF';b.append(img);const v=document.createElement('div');v.className='via';v.textContent='via GIPHY';b.append(v);}
+  else b.append(document.createTextNode(text));
+  const rb=document.createElement('button');rb.className='replybtn';rb.textContent='↩';rb.title='Reply';
+  const label=gif?('GIF: '+(title||'')):text;
+  rb.onclick=()=>setQuote(label,mine);
+  let press;const start=()=>{press=setTimeout(()=>setQuote(label,mine),480);};const end=()=>clearTimeout(press);
+  b.addEventListener('touchstart',start,{passive:true});b.addEventListener('touchend',end);b.addEventListener('mousedown',start);b.addEventListener('mouseup',end);b.addEventListener('mouseleave',end);
+  row.append(b,rb);msgs.append(row);msgs.scrollTop=msgs.scrollHeight;
+}
+function setQuote(t,mine){quote={text:t,mine};$('#quoteText').textContent='Replying: '+t;$('#quoteBar').style.display='flex';textEl.focus();}
+function clearQuote(){quote=null;$('#quoteBar').style.display='none';}
+$('#quoteCancel').onclick=clearQuote;
+
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
+function connect(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onopen=()=>{
+    const token=sessionStorage.getItem('sh_token');
+    if(token&&matched)send({type:'resume',token});
+    else send({type:'join',lang,interests:[...picked],ageConfirmed:true});
+  };
+  ws.onmessage=e=>{
+    const m=JSON.parse(e.data);
+    if(m.type==='welcome'){sessionStorage.setItem('sh_token',m.token);if(m.online)$('#online').textContent=m.online+' online ekhon';}
+    if(m.type==='waiting'){matched=false;setStatus('Stranger khujtesi…');if(!msgs.dataset.waiting){sys('Ekjon stranger khujtesi, ektu wait koro…');msgs.dataset.waiting=1;}}
+    if(m.type==='matched'){matched=true;delete msgs.dataset.waiting;msgs.innerHTML='';setStatus('Connected • '+(m.partner.lang||''));sys('Stranger connected. Salaam diye adda shuru koro 👋');textEl.focus();}
+    if(m.type==='resumed'){matched=true;setStatus('Reconnected');sys('Abar connect hoise.');}
+    if(m.type==='resume_failed'){matched=false;send({type:'join',lang,interests:[...picked],ageConfirmed:true});}
+    if(m.type==='message'){hideTyping();addMsg({text:m.text,quote:m.quote,mine:false});}
+    if(m.type==='gif'){hideTyping();addMsg({gif:m.url,title:m.title,quote:m.quote,mine:false});}
+    if(m.type==='typing'){$('#typing').style.display='block';}
+    if(m.type==='stop_typing')hideTyping();
+    if(m.type==='stranger_weak_signal'){setStatus('Stranger er signal weak, reconnecting…');sys('Stranger er weak signal, reconnecting…');}
+    if(m.type==='stranger_reconnected'){setStatus('Connected');sys('Stranger abar ashche.');}
+    if(m.type==='stranger_left'){matched=false;hideTyping();closeGifSheet();setStatus('Stranger left');sys('Stranger left the chat.');const b=document.createElement('button');b.className='chip on';b.textContent='New chat';b.style.alignSelf='center';b.onclick=()=>{msgs.innerHTML='';send({type:'join',lang,interests:[...picked],ageConfirmed:true});};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
+    if(m.type==='reported')sys('Report pathano hoise. Dhonnobad.');
+    if(m.type==='error')sys(m.message);
+  };
+  ws.onclose=()=>{ if($('#chat').classList.contains('open')){setStatus('Reconnecting…');setTimeout(connect,1500);} };
+}
+function hideTyping(){$('#typing').style.display='none';}
+$('#startBtn').onclick=()=>{$('#landing').style.display='none';$('#chat').classList.add('open');setStatus('Connecting…');connect();};
+
+$('#composer').onsubmit=e=>{
+  e.preventDefault();const t=textEl.value.trim();if(!t||!matched)return;
+  addMsg({text:t,quote,mine:true});send({type:'message',text:t,quote});textEl.value='';clearQuote();send({type:'stop_typing'});
+};
+textEl.addEventListener('input',()=>{send({type:'typing'});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:'stop_typing'}),1200);});
+
+const nextBtn=$('#nextBtn');
+nextBtn.onclick=()=>{
+  if(!sureArmed){sureArmed=true;nextBtn.textContent='Sure?';nextBtn.classList.add('sure');
+    setTimeout(()=>{sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');},3000);return;}
+  sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
+  matched=false;msgs.innerHTML='';clearQuote();closeGifSheet();setStatus('Stranger khujtesi…');send({type:'next'});
+};
+
+// emoji picker
+const EMOJIS='😭 😂 🥲 😊 😍 🤣 😅 🙃 😴 🤔 👀 🔥 💯 ❤️ 🫶 👍 👏 🙏 ☕ 🌧️ 🌙 ⭐ 🎵 ⚽ 🍵 😎 🤯 🥹 😏 🫠 💀 ✨'.split(' ');
+EMOJIS.forEach(em=>{const b=document.createElement('button');b.textContent=em;b.onclick=()=>{textEl.value+=em;textEl.focus();};$('#emojiGrid').append(b);});
+function togglePicker(id){const p=$(id),open=p.classList.contains('open');$$('.picker').forEach(x=>x.classList.remove('open'));if(!open)p.classList.add('open');}
+// GIF sheet open/close, Instagram style slide-up
+const gifSheet=$('#gifPicker'),gifBackdrop=$('#gifBackdrop');
+function openGifSheet(){
+  $('#emojiPicker').classList.remove('open');
+  gifSheet.classList.add('open');gifBackdrop.classList.add('open');
+  gifSheet.setAttribute('aria-hidden','false');$('#gifBtn').setAttribute('aria-expanded','true');
+  if(!$('#gifGrid').children.length)loadGifs('');
+}
+function closeGifSheet(){
+  gifSheet.classList.remove('open');gifBackdrop.classList.remove('open');
+  gifSheet.style.transform='';gifSheet.setAttribute('aria-hidden','true');$('#gifBtn').setAttribute('aria-expanded','false');
+}
+$('#emojiBtn').onclick=()=>{closeGifSheet();togglePicker('#emojiPicker');};
+$('#gifBtn').onclick=()=>gifSheet.classList.contains('open')?closeGifSheet():openGifSheet();
+$('#gifClose').onclick=closeGifSheet;
+gifBackdrop.onclick=closeGifSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeGifSheet();});
+// swipe down on the handle to dismiss
+(()=>{let startY=null,dy=0;const h=$('#gifHandle');
+  h.addEventListener('pointerdown',e=>{startY=e.clientY;dy=0;gifSheet.classList.add('dragging');h.setPointerCapture(e.pointerId);});
+  h.addEventListener('pointermove',e=>{if(startY===null)return;dy=Math.max(0,e.clientY-startY);gifSheet.style.transform=`translateY(${dy}px)`;});
+  const end=()=>{if(startY===null)return;startY=null;gifSheet.classList.remove('dragging');gifSheet.style.transform='';if(dy>90)closeGifSheet();};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+})();
+
+// GIF picker: live GIPHY via server key if set, else curated GIPHY set
+const CURATED=[
+ ['Funny cat dance','cat funny','JIX9t2j0ZTN9S'],['LOL laughing','lol funny','10JhviFuU2gWD6'],
+ ['Hello wave','hello','ASd0Ukj0y3qMM'],['Wow mind blown','wow','3o6Zt481isNVuQI1l6'],
+ ['Love hearts','love','l0MYt5jPR6QX5pnqM'],['Sad crying','sad','d2lcHJTG5Tscg'],
+ ['Dance party','dance funny','l0HlBO7eyXzSZkJri'],['Thumbs up','wow hello','111ebonMs90YLu'],
+ ['Facepalm','lol sad','3o7abKhOpu0NwenH3O'],['Excited yes','funny wow','5GoVLqeAOo6PK'],
+ ['Sleepy','sad','l0MYEqEzwMWFCg8rm'],['Clapping','love wow','7rj2ZgttvgomY']
+].map(([title,cat,id])=>({title,cat,url:`https://media.giphy.com/media/${id}/giphy.gif`,preview:`https://media.giphy.com/media/${id}/200w.gif`}));
+['Trending','Funny','LOL','Love','Sad','Wow','Dance','Hello','Cat'].forEach(cat=>{
+  const b=document.createElement('button');b.className='chip'+(cat==='Trending'?' on':'');b.textContent=cat;
+  b.onclick=()=>{$$('#gifCats .chip').forEach(x=>x.classList.toggle('on',x===b));
+    $('#gifSearch').value=cat==='Trending'?'':cat;syncGifClear();loadGifs(cat==='Trending'?'':cat);};
+  $('#gifCats').append(b);
+});
+let gifDeb;
+function syncGifClear(){$('#gifClear').classList.toggle('show',!!$('#gifSearch').value);}
+$('#gifSearch').addEventListener('input',e=>{syncGifClear();
+  $$('#gifCats .chip').forEach(x=>x.classList.toggle('on',x.textContent==='Trending'&&!e.target.value.trim()));
+  clearTimeout(gifDeb);gifDeb=setTimeout(()=>loadGifs(e.target.value.trim()),350);});
+$('#gifClear').onclick=()=>{$('#gifSearch').value='';syncGifClear();loadGifs('');$('#gifSearch').focus();};
+let gifReq=0;
+async function loadGifs(q){
+  const req=++gifReq,grid=$('#gifGrid');
+  grid.innerHTML=[120,190,150,210,130,175,145,200,160].map(h=>`<div class="gif-skel" style="height:${h}px"></div>`).join('');
+  $('#gifScroll').scrollTop=0;
+  let gifs=[];
+  try{const r=await fetch('/api/gifs?q='+encodeURIComponent(q));const d=await r.json();gifs=d.gifs||[];}catch{}
+  if(req!==gifReq)return;
+  if(!gifs.length){const needle=q.toLowerCase();gifs=CURATED.filter(g=>!needle||g.title.toLowerCase().includes(needle)||g.cat.includes(needle));if(!gifs.length)gifs=CURATED;}
+  grid.innerHTML='';
+  if(!gifs.length){grid.innerHTML='<div class="gif-empty">Kono GIF pawa gelo na 😭</div>';return;}
+  gifs.forEach(g=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Send GIF: '+g.title);
+    const img=document.createElement('img');img.loading='lazy';img.src=g.preview||g.url;img.alt=g.title;img.onerror=()=>b.remove();b.append(img);
+    b.onclick=()=>{if(!matched)return;closeGifSheet();addMsg({gif:g.url,title:g.title,quote,mine:true});send({type:'gif',url:g.url,title:g.title,quote});clearQuote();};
+    grid.append(b);});
+}
+
+// report
+['Abuse / harassment','Under 18','Spam / scam','Sexual content','Other'].forEach(r=>{
+  const b=document.createElement('button');b.className='chip'+(r===reportReason?' on':'');b.textContent=r;
+  b.onclick=()=>{reportReason=r;$$('#reportReasons .chip').forEach(x=>x.classList.toggle('on',x.textContent===r));};
+  $('#reportReasons').append(b);
+});
+$('#reportBtn').onclick=()=>$('#reportModal').classList.add('open');
+$('#reportCancel').onclick=()=>$('#reportModal').classList.remove('open');
+$('#reportSend').onclick=()=>{send({type:'report',reason:reportReason});$('#reportModal').classList.remove('open');};
+window.addEventListener('beforeunload',()=>send({type:'leave'}));
+</script></body></html>
