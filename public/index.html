@@ -219,6 +219,11 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// Frontend may be served from Vercel (sylhetihub.vercel.app) while the chat
+// backend runs on Railway. On any *.vercel.app host, talk to Railway directly
+// so the short link stays in the address bar; on Railway/localhost stay same-origin.
+const BACKEND=location.hostname.endsWith('.vercel.app')?'https://sylhetihub-production.up.railway.app':'';
+const WS_URL=BACKEND?'wss://sylhetihub-production.up.railway.app/ws':`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws`;
 const LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#145c3a" d="M8 6h48a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H30L13 62V48H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z"/><path fill="#f2b33d" d="M33 12c9 7 11 16 4 27-9-2-15-10-13-21 3 0 7-2 9-6z"/><path stroke="#145c3a" stroke-width="2.4" fill="none" d="M30 38c2-8 5-15 10-21"/></svg><span>Sylheti<span class="hub">Hub</span></span>`;
 $$('.logo').forEach(e=>e.innerHTML=LOGO);
 if(localStorage.theme==='dark')document.body.classList.add('dark');
@@ -291,8 +296,7 @@ function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
 function joinChat(){send({type:'join',lang,interests:[...picked],ageConfirmed:true,country:myCountry});}
 function connect(){
   if(ws&&(ws.readyState===0||ws.readyState===1))return;
-  const proto=location.protocol==='https:'?'wss':'ws';
-  ws=new WebSocket(`${proto}://${location.host}/ws`);
+  ws=new WebSocket(WS_URL);
   ws.onopen=()=>{
     if(!inChat)return; // homepage presence only; counts as active, not in queue
     const token=sessionStorage.getItem('sh_token');
@@ -394,7 +398,7 @@ async function loadGifs(q){
   grid.innerHTML=[120,190,150,210,130,175,145,200,160].map(h=>`<div class="gif-skel" style="height:${h}px"></div>`).join('');
   $('#gifScroll').scrollTop=0;
   let gifs=[];
-  try{const r=await fetch('/api/gifs?q='+encodeURIComponent(q));const d=await r.json();gifs=d.gifs||[];}catch{}
+  try{const r=await fetch(BACKEND+'/api/gifs?q='+encodeURIComponent(q));const d=await r.json();gifs=d.gifs||[];}catch{}
   if(req!==gifReq)return;
   if(!gifs.length){const needle=q.toLowerCase();gifs=CURATED.filter(g=>!needle||g.title.toLowerCase().includes(needle)||g.cat.includes(needle));if(!gifs.length)gifs=CURATED;}
   grid.innerHTML='';
