@@ -17,8 +17,8 @@ app.use((req, res, next) => {
   if (origin && (CORS_ORIGINS.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
     res.set('Access-Control-Allow-Origin', origin);
     res.set('Vary', 'Origin');
-    res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    res.set('Access-Control-Allow-Headers', 'Content-Type');
+    res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     if (req.method === 'OPTIONS') return res.sendStatus(204);
   }
   next();
@@ -60,8 +60,8 @@ const LANGS = new Set(['Banglish', 'Sylheti', 'English']);
 const RECONNECT_GRACE_MS = 15000;
 
 function send(c, obj) { if (c && c.ws && c.ws.readyState === 1) c.ws.send(JSON.stringify(obj)); }
-function onlineCount() { let n = 0; for (const c of clients.values()) if (c.ws && c.ws.readyState === 1) n++; return n; }
-function broadcastOnline() { const online = onlineCount(); for (const c of clients.values()) send(c, { type: 'online', online }); }
+function onlineCount() { let n = 0; for (const c of clients.values()) if (!c.kicked && c.ws && c.ws.readyState === 1) n++; return n; }
+function broadcastOnline() { const online = onlineCount(); for (const c of clients.values()) if (!c.kicked) send(c, { type: 'online', online }); }
 function cleanText(s, max = 1000) { return String(s ?? '').replace(/\u0000/g, '').trim().slice(0, max); }
 function validGifUrl(u) {
   try { const url = new URL(u); return url.protocol === 'https:' && /(^|\.)giphy\.com$/.test(url.hostname); }
@@ -95,10 +95,205 @@ function partnerInfo(c) {
 }
 function applyClientCountry(c, m) {
   if (c.countryFromHeader) return; // trusted server header wins over client claim
-  const incoming = m && typeof m.country === 'object' ? m.country : {};
+  const incoming = m && m.country && typeof m.country === 'object' ? m.country : {}; // null country must not crash join
   const cleaned = cleanCountry(incoming.code || m?.countryCode, incoming.name || m?.countryName);
   if (cleaned) c.country = cleaned;
 }
+
+
+// ---------------------------------------------------------------------------
+// Admin panel (secret /admin page). Passwords come ONLY from Railway env vars:
+//   ADMIN_PASSWORD   -> Jahid (role "owner")
+//   ADMIN2_PASSWORD  -> friend (role "friend")
+// If neither is set, admin login is disabled (fail closed); public chat is
+// unaffected. No password is ever hardcoded, stored, or sent to the browser.
+// No IP addresses are stored or shown anywhere in admin (country only, same
+// privacy promise as the public site); login rate-limiting is global for
+// that reason. Reports and bans are in-memory and reset on redeploy/restart.
+// ---------------------------------------------------------------------------
+const adminSessions = new Map();   // opaque token -> { role, expiresAt }
+const bannedTokens = new Map();    // resume token -> ban expiry timestamp
+const ADMIN_SESSION_MS = 60 * 60 * 1000;      // 1 hour, then log in again
+const ADMIN_MAX_FAILS = 8;                    // failed logins per window...
+const ADMIN_FAIL_WINDOW_MS = 10 * 60 * 1000;  // ...in 10 minutes -> lockout
+let adminLoginFails = [];
+let adminLockedUntil = 0;
+
+function timingSafeEqualStr(a, b) {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+function adminRoleForPassword(password) {
+  if (!password) return null;
+  const owner = process.env.ADMIN_PASSWORD || '';
+  const friend = process.env.ADMIN2_PASSWORD || '';
+  // Compare against both (when set) so timing does not reveal which matched.
+  const isOwner = owner ? timingSafeEqualStr(password, owner) : false;
+  const isFriend = friend ? timingSafeEqualStr(password, friend) : false;
+  if (isOwner) return 'owner';
+  if (isFriend) return 'friend';
+  return null;
+}
+function requireAdmin(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  const header = String(req.headers.authorization || '');
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const session = token ? adminSessions.get(token) : null;
+  if (!session || session.expiresAt < Date.now()) {
+    if (token) adminSessions.delete(token);
+    return res.status(401).json({ error: 'unauthorized' });
+  }
+  req.adminRole = session.role;
+  next();
+}
+function pruneBans() {
+  const now = Date.now();
+  for (const [token, expiresAt] of bannedTokens) if (expiresAt <= now) bannedTokens.delete(token);
+}
+function isBannedToken(token) {
+  if (!token) return false;
+  pruneBans();
+  return bannedTokens.has(String(token));
+}
+// Adopt the browser-stored resume token as this client's identity so a
+// token ban sticks across reconnects. Refuses if another live client (or a
+// matched client in reconnect grace) already holds that token.
+function adoptToken(c, presented) {
+  const token = String(presented || '').slice(0, 128);
+  if (!token || token === c.token) return true;
+  const holder = byToken.get(token);
+  if (holder && holder !== c && (holder.ws?.readyState === 1 || holder.state === 'matched')) return false;
+  byToken.delete(c.token);
+  c.token = token;
+  byToken.set(c.token, c);
+  return true;
+}
+function kickClient(c, reason = 'kicked') {
+  if (!c || c.kicked) return false;
+  c.kicked = true;
+  removeFromQueue(c);
+  endMatch(c, { reason: 'left' });   // partner gets the normal stranger_left
+  c.state = 'idle';
+  send(c, {
+    type: reason === 'banned' ? 'banned' : 'kicked',
+    message: reason === 'banned'
+      ? 'You have been temporarily banned by an admin.'
+      : 'You have been disconnected by an admin.'
+  });
+  setTimeout(() => { try { c.ws.close(4001, reason); } catch {} }, 100).unref();
+  broadcastOnline();
+  return true;
+}
+function adminStats() {
+  pruneBans();
+  const now = Date.now();
+  const live = [...clients.values()].filter(c => !c.kicked && c.ws && c.ws.readyState === 1);
+  const rooms = new Set(live.filter(c => c.state === 'matched' && c.roomId).map(c => c.roomId));
+  const byCountry = new Map();
+  for (const c of live) {
+    const key = c.country ? c.country.code : '??';
+    const entry = byCountry.get(key) || { code: c.country?.code || null, name: c.country?.name || 'Unknown', count: 0 };
+    entry.count++; byCountry.set(key, entry);
+  }
+  return {
+    online: live.length,
+    waiting: queue.filter(c => !c.kicked && c.ws && c.ws.readyState === 1).length,
+    matchedPairs: rooms.size,
+    countries: [...byCountry.values()].sort((a, b) => b.count - a.count),
+    clients: live.map(c => ({
+      id: c.id,
+      shortId: c.id.slice(0, 8),
+      country: c.country || null,
+      lang: c.lang,
+      state: c.state,
+      connectedSec: Math.max(0, Math.floor((now - (c.connectedAt || now)) / 1000))
+    })).sort((a, b) => b.connectedSec - a.connectedSec),
+    reports: reports.slice(-50).reverse().map(r => ({
+      at: r.at, reason: r.reason, roomId: r.roomId,
+      reporterShortId: r.reporterShortId || null,
+      reportedClientId: r.reportedClientId || null,
+      reportedShortId: r.reportedShortId || null,
+      reportedOnline: !!(r.reportedClientId && clients.get(r.reportedClientId) && !clients.get(r.reportedClientId).kicked)
+    })),
+    bans: [...bannedTokens.entries()].map(([token, expiresAt]) => ({
+      id: crypto.createHash('sha256').update(token).digest('hex').slice(0, 12),
+      expiresAt: new Date(expiresAt).toISOString()
+    }))
+  };
+}
+
+app.get('/admin', (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+app.post('/api/admin/login', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!process.env.ADMIN_PASSWORD && !process.env.ADMIN2_PASSWORD) {
+    return res.status(503).json({ error: 'admin_disabled' });
+  }
+  const now = Date.now();
+  if (now < adminLockedUntil) return res.status(429).json({ error: 'too_many_attempts' });
+  const role = adminRoleForPassword(cleanText(req.body?.password, 256));
+  if (!role) {
+    adminLoginFails = adminLoginFails.filter(t => now - t < ADMIN_FAIL_WINDOW_MS);
+    adminLoginFails.push(now);
+    if (adminLoginFails.length >= ADMIN_MAX_FAILS) {
+      adminLockedUntil = now + ADMIN_FAIL_WINDOW_MS;
+      adminLoginFails = [];
+    }
+    return res.status(401).json({ error: 'wrong_password' });
+  }
+  adminLoginFails = [];
+  const token = crypto.randomBytes(32).toString('hex');
+  adminSessions.set(token, { role, expiresAt: now + ADMIN_SESSION_MS });
+  res.json({ token, role, expiresInSec: ADMIN_SESSION_MS / 1000 });
+});
+app.post('/api/admin/logout', requireAdmin, (req, res) => {
+  adminSessions.delete(String(req.headers.authorization || '').slice(7));
+  res.json({ ok: true });
+});
+app.get('/api/admin/stats', requireAdmin, (req, res) => {
+  res.json({ role: req.adminRole, ...adminStats() });
+});
+app.post('/api/admin/kick', requireAdmin, (req, res) => {
+  const c = clients.get(String(req.body?.clientId || ''));
+  if (!c || c.kicked) return res.status(404).json({ error: 'client_not_found' });
+  kickClient(c, 'kicked');
+  console.log('[admin] kick by', req.adminRole, c.id.slice(0, 8));
+  res.json({ ok: true });
+});
+app.post('/api/admin/ban', requireAdmin, (req, res) => {
+  const c = clients.get(String(req.body?.clientId || ''));
+  if (!c || c.kicked) return res.status(404).json({ error: 'client_not_found' });
+  const hours = Math.min(168, Math.max(1, Number(req.body?.hours) || 24));
+  bannedTokens.set(c.token, Date.now() + hours * 60 * 60 * 1000);
+  kickClient(c, 'banned');
+  console.log('[admin] ban by', req.adminRole, c.id.slice(0, 8), hours + 'h');
+  res.json({ ok: true, hours });
+});
+app.post('/api/admin/unban', requireAdmin, (req, res) => {
+  pruneBans();
+  const id = String(req.body?.banId || '');
+  for (const token of bannedTokens.keys()) {
+    if (crypto.createHash('sha256').update(token).digest('hex').slice(0, 12) === id) {
+      bannedTokens.delete(token);
+      return res.json({ ok: true });
+    }
+  }
+  res.status(404).json({ error: 'ban_not_found' });
+});
+app.post('/api/admin/notice', requireAdmin, (req, res) => {
+  const text = cleanText(req.body?.text, 200);
+  if (!text) return res.status(400).json({ error: 'empty_notice' });
+  let sent = 0;
+  for (const c of clients.values()) {
+    if (!c.kicked && c.ws && c.ws.readyState === 1) { send(c, { type: 'admin_notice', text, at: Date.now() }); sent++; }
+  }
+  console.log('[admin] notice by', req.adminRole, 'to', sent, 'clients');
+  res.json({ ok: true, sent });
+});
 
 function tryMatch() {
   while (queue.length >= 2) {
@@ -134,7 +329,7 @@ wss.on('connection', (ws, req) => {
   const c = {
     id: crypto.randomUUID(), token: crypto.randomUUID(), ws,
     state: 'idle', partner: null, roomId: null, lang: 'Banglish', interests: [],
-    msgTimes: [], alive: true, disconnectTimer: null,
+    msgTimes: [], alive: true, disconnectTimer: null, connectedAt: Date.now(), kicked: false,
     country: countryFromHeaders(req), countryFromHeader: false
   };
   c.countryFromHeader = !!c.country;
@@ -149,11 +344,12 @@ wss.on('connection', (ws, req) => {
     if (!m || typeof m.type !== 'string') return;
 
     if (m.type === 'resume') {
+      if (isBannedToken(m.token)) { kickClient(c, 'banned'); return; }
       const old = byToken.get(String(m.token || ''));
       if (old && old !== c && old.state === 'matched' && old.partner) {
         clearTimeout(old.disconnectTimer);
         // move identity/state onto the new socket
-        Object.assign(c, { partner: old.partner, roomId: old.roomId, state: 'matched', lang: old.lang, interests: old.interests, token: old.token, country: old.country || c.country, countryFromHeader: old.countryFromHeader || c.countryFromHeader });
+        Object.assign(c, { partner: old.partner, roomId: old.roomId, state: 'matched', lang: old.lang, interests: old.interests, token: old.token, connectedAt: old.connectedAt || c.connectedAt, country: old.country || c.country, countryFromHeader: old.countryFromHeader || c.countryFromHeader });
         if (c.partner) c.partner.partner = c;
         byToken.set(c.token, c); clients.delete(old.id); broadcastOnline();
         send(c, { type: 'resumed', roomId: c.roomId, online: onlineCount(), partner: partnerInfo(c.partner) });
@@ -162,7 +358,15 @@ wss.on('connection', (ws, req) => {
       return;
     }
 
+    if (m.type === 'identify') {
+      if (isBannedToken(m.token)) { kickClient(c, 'banned'); return; }
+      adoptToken(c, m.token);
+      return;
+    }
+
     if (m.type === 'join') {
+      if (isBannedToken(m.token) || isBannedToken(c.token)) { kickClient(c, 'banned'); return; }
+      adoptToken(c, m.token);
       if (m.ageConfirmed !== true) return send(c, { type: 'error', message: 'Adults only (18+).' });
       c.lang = LANGS.has(m.lang) ? m.lang : 'Banglish';
       c.interests = Array.isArray(m.interests) ? m.interests.map(x => cleanText(x, 24)).filter(Boolean).slice(0, 6) : [];
@@ -192,13 +396,14 @@ wss.on('connection', (ws, req) => {
     if (m.type === 'typing' || m.type === 'stop_typing') { if (c.partner) send(c.partner, { type: m.type }); return; }
 
     if (m.type === 'next') {           // leave current, find a new stranger
+      if (isBannedToken(m.token) || isBannedToken(c.token)) { kickClient(c, 'banned'); return; }
       applyClientCountry(c, m);
       removeFromQueue(c); endMatch(c, { reason: 'next' }); joinQueue(c); return;
     }
     if (m.type === 'leave') { removeFromQueue(c); endMatch(c, { reason: 'left' }); c.state = 'idle'; return; }
 
     if (m.type === 'report') {
-      reports.push({ at: new Date().toISOString(), reason: cleanText(m.reason, 200) || 'unspecified', roomId: c.roomId });
+      reports.push({ at: new Date().toISOString(), reason: cleanText(m.reason, 200) || 'unspecified', roomId: c.roomId, reporterShortId: c.id.slice(0, 8), reportedClientId: c.partner ? c.partner.id : null, reportedShortId: c.partner ? c.partner.id.slice(0, 8) : null });
       if (reports.length > 500) reports.shift();
       console.log('[report]', reports[reports.length - 1]);
       send(c, { type: 'reported' }); return;
@@ -223,6 +428,7 @@ wss.on('connection', (ws, req) => {
 // heartbeat: drop dead sockets
 setInterval(() => {
   for (const c of clients.values()) {
+    if (c.kicked) continue;
     if (!c.alive) { try { c.ws.terminate(); } catch {} continue; }
     c.alive = false; try { c.ws.ping(); } catch {}
   }
