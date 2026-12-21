@@ -9,7 +9,8 @@ const PORT = process.env.PORT || 3000;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '16kb' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h' }));
-app.get('/health', (_req, res) => res.json({ ok: true, app: 'SylhetiHub', online: clients.size, waiting: queue.length }));
+app.get('/health', (_req, res) => res.json({ ok: true, app: 'SylhetiHub', online: onlineCount(), waiting: queue.length }));
+app.get('/api/online', (_req, res) => res.json({ online: onlineCount() }));
 
 // Optional live GIPHY search. Without a key the client uses its curated set.
 app.get('/api/gifs', async (req, res) => {
@@ -43,6 +44,8 @@ const LANGS = new Set(['Banglish', 'Sylheti', 'English']);
 const RECONNECT_GRACE_MS = 15000;
 
 function send(c, obj) { if (c && c.ws && c.ws.readyState === 1) c.ws.send(JSON.stringify(obj)); }
+function onlineCount() { let n = 0; for (const c of clients.values()) if (c.ws && c.ws.readyState === 1) n++; return n; }
+function broadcastOnline() { const online = onlineCount(); for (const c of clients.values()) send(c, { type: 'online', online }); }
 function cleanText(s, max = 1000) { return String(s ?? '').replace(/\u0000/g, '').trim().slice(0, max); }
 function validGifUrl(u) {
   try { const url = new URL(u); return url.protocol === 'https:' && /(^|\.)giphy\.com$/.test(url.hostname); }
@@ -60,7 +63,7 @@ function tryMatch() {
     send(a, { type: 'matched', roomId: a.roomId, partner: { lang: b.lang, interests: b.interests } });
     send(b, { type: 'matched', roomId: b.roomId, partner: { lang: a.lang, interests: a.interests } });
   }
-  queue.forEach((c, i) => send(c, { type: 'waiting', position: i + 1, online: clients.size }));
+  queue.forEach((c, i) => send(c, { type: 'waiting', position: i + 1, online: onlineCount() }));
 }
 
 function endMatch(c, { notifyPartner = true, reason = 'left' } = {}) {
@@ -76,7 +79,7 @@ function endMatch(c, { notifyPartner = true, reason = 'left' } = {}) {
 function joinQueue(c) {
   if (c.state === 'matched' || queue.includes(c)) return;
   c.state = 'waiting'; queue.push(c);
-  send(c, { type: 'waiting', position: queue.length, online: clients.size });
+  send(c, { type: 'waiting', position: queue.length, online: onlineCount() });
   tryMatch();
 }
 
@@ -87,7 +90,8 @@ wss.on('connection', (ws, req) => {
     msgTimes: [], alive: true, ip: req.socket.remoteAddress, disconnectTimer: null
   };
   clients.set(c.id, c); byToken.set(c.token, c);
-  send(c, { type: 'welcome', token: c.token, online: clients.size });
+  send(c, { type: 'welcome', token: c.token, online: onlineCount() });
+  broadcastOnline();
 
   ws.on('pong', () => { c.alive = true; });
 
@@ -102,7 +106,7 @@ wss.on('connection', (ws, req) => {
         // move identity/state onto the new socket
         Object.assign(c, { partner: old.partner, roomId: old.roomId, state: 'matched', lang: old.lang, interests: old.interests, token: old.token });
         if (c.partner) c.partner.partner = c;
-        byToken.set(c.token, c); clients.delete(old.id);
+        byToken.set(c.token, c); clients.delete(old.id); broadcastOnline();
         send(c, { type: 'resumed', roomId: c.roomId, partner: { lang: c.partner?.lang, interests: c.partner?.interests || [] } });
         send(c.partner, { type: 'stranger_reconnected' });
       } else send(c, { type: 'resume_failed' });
@@ -148,11 +152,11 @@ wss.on('connection', (ws, req) => {
       console.log('[report]', reports[reports.length - 1]);
       send(c, { type: 'reported' }); return;
     }
-    if (m.type === 'ping') send(c, { type: 'pong', online: clients.size });
+    if (m.type === 'ping') send(c, { type: 'pong', online: onlineCount() });
   });
 
   ws.on('close', () => {
-    removeFromQueue(c); clients.delete(c.id);
+    removeFromQueue(c); clients.delete(c.id); broadcastOnline();
     if (c.state === 'matched' && c.partner) {
       // weak-signal grace: hold the room briefly for a reconnect with the token
       send(c.partner, { type: 'stranger_weak_signal' });
@@ -171,6 +175,7 @@ setInterval(() => {
     if (!c.alive) { try { c.ws.terminate(); } catch {} continue; }
     c.alive = false; try { c.ws.ping(); } catch {}
   }
+  broadcastOnline();
 }, 30000).unref();
 
 server.listen(PORT, '0.0.0.0', () => console.log(`SylhetiHub listening on ${PORT}`));
