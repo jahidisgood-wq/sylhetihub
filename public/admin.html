@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>SylhetiHub Admin</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23145c3a' d='M8 10h48a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H28L12 62V50H8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z'/%3E%3Cpath fill='%23f2b33d' d='M32 14c8 6 10 14 4 24-9-2-15-10-13-21 3 0 7-2 9-6z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="logo.png">
 <style>
 :root{--green:#145c3a;--deep:#0b3d27;--marigold:#f2b33d;--cream:#fff8ec;--ink:#17301f;--muted:#6b7a6e;--card:#ffffff;--line:#e5ddcb;--red:#d64541}
 *{box-sizing:border-box}html,body{margin:0}
@@ -11,7 +11,7 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:v
 button{font:inherit;cursor:pointer}input,textarea{font:inherit}
 .wrap{max-width:980px;margin:0 auto}
 .head{display:flex;align-items:center;gap:12px;background:linear-gradient(165deg,#176847,#0b3d27 70%);color:#fff8ec;border-radius:20px;padding:18px 20px}
-.head h1{font-size:22px;margin:0;letter-spacing:-.02em}.head .hub{color:var(--marigold)}
+.admin-logo{height:52px;width:auto;object-fit:contain;flex:none;display:block}.head h1{font-size:22px;margin:0;letter-spacing:-.02em}.head .hub{color:var(--marigold)}
 .head .sub{opacity:.85;font-size:13px;margin-top:3px}
 .head .spacer{flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
@@ -49,6 +49,7 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12
 </style></head><body>
 <div class="wrap">
   <div class="head">
+    <img class="admin-logo" src="logo.png" alt="">
     <div>
       <h1>Sylheti<span class="hub">Hub</span> Admin</h1>
       <div class="sub">Secret panel. Public users never see this page.</div>

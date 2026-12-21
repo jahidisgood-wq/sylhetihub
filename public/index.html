@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SylhetiHub — Cha adda, ek ochena manushor loge</title>
 <meta name="description" content="SylhetiHub: ek ochena manushor loge anonymous cha adda. Khali 18+ or lagi.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23145c3a' d='M8 10h48a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H28L12 62V50H8a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z'/%3E%3Cpath fill='%23f2b33d' d='M32 14c8 6 10 14 4 24-8-2-13-9-12-19 3 0 6-2 8-5z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="logo.png">
 <style>
 :root{--green:#145c3a;--deep:#0b3d27;--marigold:#f2b33d;--cream:#fff8ec;--ink:#17301f;--muted:#6b7a6e;--card:#ffffff;--line:#e5ddcb;--bubble-me:#145c3a;--bubble-them:#f1ead9}
 body.dark{--cream:#0e1a13;--ink:#eef5ee;--muted:#9db3a4;--card:#16261b;--line:#2a4032;--bubble-me:#1e7a4c;--bubble-them:#22392a}
@@ -11,7 +11,7 @@ body.dark{--cream:#0e1a13;--ink:#eef5ee;--muted:#9db3a4;--card:#16261b;--line:#2
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink)}
 button{font:inherit;cursor:pointer}input{font:inherit}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:-.02em;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}
-.logo svg{width:38px;height:38px;flex:none}.logo .hub{color:var(--marigold)}
+.logo img{height:44px;width:auto;object-fit:contain;flex:none;display:block}.logo .hub{color:var(--marigold)}
 /* landing */
 #landing{min-height:100dvh;display:flex;flex-direction:column}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}
@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 #chat{display:none;height:100dvh;flex-direction:column;max-width:860px;margin:0 auto;position:relative;overflow:hidden}
 #chat.open{display:flex}
 .chat-head{background:var(--deep);color:#fff8ec;display:flex;align-items:center;gap:10px;padding:10px 14px}
-.chat-head .logo{font-size:18px;flex:none}.chat-head .logo svg{width:30px;height:30px}
+.chat-head .logo{font-size:18px;flex:none}.chat-head .logo img{height:38px}
 .stranger-meta{min-width:0;flex:1}
 .stranger-name{font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px;min-width:0}
 #strangerRegion{font-weight:700;font-size:12.5px;color:var(--marigold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
@@ -249,7 +249,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 // so the short link stays in the address bar; on Railway/localhost stay same-origin.
 const BACKEND=location.hostname.endsWith('.vercel.app')?'https://sylhetihub-production.up.railway.app':'';
 const WS_URL=BACKEND?'wss://sylhetihub-production.up.railway.app/ws':`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws`;
-const LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#145c3a" d="M8 6h48a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H30L13 62V48H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z"/><path fill="#f2b33d" d="M33 12c9 7 11 16 4 27-9-2-15-10-13-21 3 0 7-2 9-6z"/><path stroke="#145c3a" stroke-width="2.4" fill="none" d="M30 38c2-8 5-15 10-21"/></svg><span>Sylheti<span class="hub">Hub</span></span>`;
+const LOGO=`<img src="logo.png" alt="" aria-hidden="true"><span>Sylheti<span class="hub">Hub</span></span>`;
 $$('.logo').forEach(e=>e.innerHTML=LOGO);
 if(localStorage.theme==='dark')document.body.classList.add('dark');
 $$('.darkToggle').forEach(b=>b.onclick=()=>{document.body.classList.toggle('dark');localStorage.theme=document.body.classList.contains('dark')?'dark':'light';});
