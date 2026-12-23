@@ -74,7 +74,6 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 .seen{align-self:flex-end;color:var(--muted);font-size:11.5px;margin-top:-4px;padding-right:4px}
 .replybtn{opacity:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:30px;height:30px;flex:none}
 .row:hover .replybtn{opacity:1}
-#typing{display:none;padding:0 18px 6px;color:var(--muted);font-size:13px;font-style:italic}
 #quoteBar{display:none;align-items:center;gap:10px;margin:0 12px;padding:8px 12px;background:var(--bubble-them);border-left:3px solid var(--marigold);border-radius:10px;font-size:13px}
 #quoteBar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quoteBar button{border:0;background:none;color:var(--ink);font-size:16px}
@@ -162,6 +161,49 @@ button{font:inherit;cursor:pointer}input{font:inherit}
  .panel-start{border-left:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px}
  .row{max-width:90%}.replybtn{display:none}
 }
+#gameBtn{background:var(--marigold);border-color:var(--marigold)}
+#gameBtn:disabled{opacity:.35}
+#typing{display:none;padding:2px 18px 8px}
+#typing.show{display:flex}
+.typing-dots{display:inline-flex;gap:5px;background:var(--bubble-them);padding:10px 14px;border-radius:16px 16px 16px 5px}
+.typing-dots i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:typingBounce 1.2s infinite}
+.typing-dots i:nth-child(2){animation-delay:.15s}.typing-dots i:nth-child(3){animation-delay:.3s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.game-sheet{position:absolute;left:0;right:0;bottom:0;z-index:16;height:min(88dvh,760px);display:flex;flex-direction:column;background:linear-gradient(180deg,#143324,#0b2015);color:#fff8ec;border-radius:24px 24px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.45);transform:translateY(105%);transition:transform .34s cubic-bezier(.32,.72,.24,1);padding:8px 14px calc(12px + env(safe-area-inset-bottom));visibility:hidden}
+.game-sheet.open{transform:translateY(0);visibility:visible}
+.game-head{display:flex;align-items:center;gap:10px;flex:none}
+.game-head h3{margin:0;flex:1;font-size:18px}
+.game-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 0}
+.game-pick{display:grid;gap:10px}
+.game-pick button{border:1px solid rgba(255,248,236,.22);background:rgba(255,248,236,.07);color:#fff8ec;border-radius:18px;padding:18px;text-align:left;font-size:17px;font-weight:800}
+.game-pick button small{display:block;font-weight:500;opacity:.75;margin-top:4px;font-size:13px}
+.game-score{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin-bottom:12px}
+.game-status{text-align:center;opacity:.9;margin:10px 0;font-size:14px}
+.tod-segs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}
+.tod-seg{border-radius:18px;padding:22px 10px;text-align:center;font-size:22px;font-weight:900;background:rgba(255,248,236,.1);opacity:.45;transition:transform .05s,opacity .05s,background .05s}
+.tod-seg.lit{opacity:1;transform:scale(1.06)}
+.tod-seg.truth.lit{background:#1e7a4c}.tod-seg.dare.lit{background:#d64541}
+.tod-seg.landed{box-shadow:0 0 0 3px var(--marigold)}
+.spin-btn{display:block;margin:0 auto;border:0;background:var(--marigold);color:#2a1c00;font-weight:900;font-size:19px;padding:15px 54px;border-radius:999px}
+.spin-btn:disabled{opacity:.4}
+.tod-card{background:rgba(255,248,236,.1);border-radius:18px;padding:18px;font-size:17px;line-height:1.5;margin:14px 0;text-align:center}
+.tod-thread{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.tod-thread .bubble{max-width:85%}
+.tod-thread .row{max-width:100%}
+.tod-answer{display:flex;gap:8px}
+.tod-answer input{flex:1;border:1.5px solid rgba(255,248,236,.3);background:rgba(255,248,236,.08);color:#fff8ec;border-radius:999px;padding:12px 16px;outline:none;min-width:0}
+.tod-answer button{border:0;background:var(--marigold);color:#2a1c00;font-weight:900;padding:12px 20px;border-radius:999px}
+.ttt-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:14px auto}
+.ttt-board button{aspect-ratio:1;border:0;border-radius:16px;background:rgba(255,248,236,.1);color:#fff8ec;font-size:44px;font-weight:900}
+.ttt-board button:disabled{opacity:.85}
+#carromCanvas{display:block;width:min(92vw,400px);height:auto;margin:8px auto;border-radius:14px;touch-action:none;background:#e8c890}
+.game-actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.game-actions button{border:0;background:var(--marigold);color:#2a1c00;font-weight:900;padding:12px 24px;border-radius:999px}
+.game-actions button.ghost{background:rgba(255,248,236,.12);color:#fff8ec}
+.invite-card{align-self:center;background:var(--card);border:1.5px solid var(--marigold);border-radius:18px;padding:16px;text-align:center;max-width:88%}
+.invite-card b{display:block;margin-bottom:10px}
+.invite-card button{border:0;border-radius:999px;padding:10px 22px;font-weight:900;margin:0 4px}
+.invite-card .accept{background:var(--green);color:#fff}.invite-card .decline{background:var(--bubble-them);color:var(--ink)}
 </style></head><body>
 
 <div id="noticeBanner" role="status" aria-live="polite"></div>
@@ -209,7 +251,7 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     </div>
   </div>
   <div id="msgs"></div>
-  <div id="typing">Ochena manush typing</div>
+  <div id="typing" aria-label="Typing"><span class="typing-dots"><i></i><i></i><i></i></span></div>
   <div id="quoteBar"><span id="quoteText"></span><button id="quoteCancel" aria-label="Cancel reply">✕</button></div>
   <div id="voiceBar" role="status" aria-live="polite"></div>
   <div class="picker" id="emojiPicker"><div class="emoji-grid" id="emojiGrid"></div></div>
@@ -228,9 +270,15 @@ button{font:inherit;cursor:pointer}input{font:inherit}
     <div class="gif-scroll" id="gifScroll"><div class="gif-grid" id="gifGrid"></div></div>
     <div class="powered">Powered by GIPHY</div>
   </div>
+    <div class="game-sheet" id="gameSheet" role="dialog" aria-label="Games" aria-hidden="true">
+    <div class="gif-handle" aria-hidden="true"></div>
+    <div class="game-head"><h3 id="gameTitle">Games</h3><button type="button" class="gif-close" id="gameClose" aria-label="Close games">✕</button></div>
+    <div class="game-body" id="gameBody"></div>
+  </div>
   <form class="composer" id="composer">
     <button type="button" class="iconbtn" id="emojiBtn" aria-label="Emoji">😊</button>
     <button type="button" class="iconbtn" id="gifBtn" aria-label="GIF" aria-expanded="false">GIF</button>
+    <button type="button" class="iconbtn" id="gameBtn" aria-label="Games" disabled>🎮</button>
     <input id="text" placeholder="Kisu likho…" autocomplete="off" maxlength="1000">
     <button type="button" class="iconbtn" id="micBtn" aria-label="Voice message" disabled>🎤</button>
     <button id="sendBtn" aria-label="Send">➤</button>
@@ -349,7 +397,7 @@ function voicePlayer({url,duration}){
 function blobFromBase64(data,mime){const bin=atob(data),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new Blob([bytes],{type:mime});}
 let recorder=null,recStream=null,recChunks=[],recStart=0,recTick=null,recCancelled=false,recPreview=null;
 const micBtn=$('#micBtn'),voiceBar=$('#voiceBar');
-function updateMic(){micBtn.disabled=!matched||!!recPreview;micBtn.classList.toggle('recording',!!recorder);}
+function updateMic(){micBtn.disabled=!matched||!!recPreview;micBtn.classList.toggle('recording',!!recorder);if(typeof updateGameBtn==='function')updateGameBtn();}
 function stopRecStream(){if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null;}}
 function hideVoiceBar(){voiceBar.className='';voiceBar.innerHTML='';}
 function discardRecording(){
@@ -422,7 +470,7 @@ function sendVoice(){
   const reader=new FileReader();
   reader.onload=()=>{
     const data=String(reader.result).split(',')[1]||'';
-    const id=newMsgId();addMsg({id,voice:{url,duration},quote,mine:true});
+    const id=newMsgId();sendSound();addMsg({id,voice:{url,duration},quote,mine:true});
     send({type:'voice',id,mime,data,duration:Math.round(duration*10)/10,quote});
     recPreview=null;hideVoiceBar();clearQuote();updateMic();
   };
@@ -451,31 +499,32 @@ function connect(){
       if(c){myCountry=c;setOwnRegion();}}
     if(m.type==='online')setOnline(m.online);
     if(m.type==='waiting'){setOnline(m.online);matched=false;discardRecording();updateMic();setStrangerRegion(null);setStatus('Ochena manush tukairam…');if(!msgs.dataset.waiting){sys('Ek ochena manush tukairam, ektu opekkha koro…');msgs.dataset.waiting=1;}}
-    if(m.type==='matched'){matched=true;setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;clearMsgs();updateMic();setStatus('Connect oigese • '+((m.partner&&m.partner.lang)||''));sys('Ochena manush connect oigese. Salaam diya adda shuru koro 👋');textEl.focus();}
+    if(m.type==='matched'){matched=true;endGameLocal();setOnline(m.online);setStrangerRegion(m.partner&&m.partner.country);delete msgs.dataset.waiting;clearMsgs();updateMic();setStatus('Connect oigese • '+((m.partner&&m.partner.lang)||''));sys('Ochena manush connect oigese. Salaam diya adda shuru koro 👋');textEl.focus();}
     if(m.type==='resumed'){matched=true;updateMic();setOnline(m.online);if(m.partner)setStrangerRegion(m.partner.country);setStatus('Abar connect oigese');sys('Abar connect oigese.');}
     if(m.type==='resume_failed'){matched=false;updateMic();if(inChat)joinChat();}
-    if(m.type==='message'){hideTyping();addMsg({id:m.id,text:m.text,quote:m.quote,mine:false});}
-    if(m.type==='gif'){hideTyping();addMsg({id:m.id,gif:m.url,title:m.title,quote:m.quote,mine:false});}
-    if(m.type==='voice'){hideTyping();try{const url=URL.createObjectURL(blobFromBase64(m.data,m.mime));voiceUrls.add(url);addMsg({id:m.id,voice:{url,duration:m.duration},quote:m.quote,mine:false});}catch{sys('Voice message could not load.');}}
+    if(m.type==='message'){hideTyping();receiveSound();addMsg({id:m.id,text:m.text,quote:m.quote,mine:false});}
+    if(m.type==='gif'){hideTyping();receiveSound();addMsg({id:m.id,gif:m.url,title:m.title,quote:m.quote,mine:false});}
+    if(m.type==='voice'){hideTyping();receiveSound();try{const url=URL.createObjectURL(blobFromBase64(m.data,m.mime));voiceUrls.add(url);addMsg({id:m.id,voice:{url,duration:m.duration},quote:m.quote,mine:false});}catch{sys('Voice message could not load.');}}
     if(m.type==='seen')showSeen(m.id);
-    if(m.type==='typing'){$('#typing').style.display='block';}
+    if(m.type==='typing'){$('#typing').classList.add('show');msgs.scrollTop=msgs.scrollHeight;}
     if(m.type==='stop_typing')hideTyping();
     if(m.type==='stranger_weak_signal'){setStatus('Tar signal durbol, abar connect oiyar chesta choler…');sys('Tar signal durbol, abar connect oiyar chesta choler…');}
     if(m.type==='stranger_reconnected'){setStatus('Connect oigese');sys('Ochena manush abar aise.');}
-    if(m.type==='stranger_left'){matched=false;discardRecording();updateMic();setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Chat shesh');sys('Ochena manush chat taki gesegi.');const b=document.createElement('button');b.className='chip on';b.textContent='Aro ekta adda';b.style.alignSelf='center';b.onclick=()=>{clearMsgs();joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
+    if(m.type==='stranger_left'){matched=false;discardRecording();endGameLocal();updateMic();updateGameBtn();setStrangerRegion(null);hideTyping();closeGifSheet();setStatus('Chat shesh');sys('Ochena manush chat taki gesegi.');const b=document.createElement('button');b.className='chip on';b.textContent='Aro ekta adda';b.style.alignSelf='center';b.onclick=()=>{clearMsgs();joinChat();};msgs.append(b);msgs.scrollTop=msgs.scrollHeight;}
     if(m.type==='reported')sys('Report gesegi, dhonnobad.');
     if(m.type==='admin_notice')showNotice(m.text);
-    if(m.type==='kicked'||m.type==='banned'){adminStopped=true;matched=false;discardRecording();updateMic();hideTyping();closeGifSheet();setStatus(m.message);showNotice(m.message);if(inChat)sys(m.message);}
+    if(m.type==='kicked'||m.type==='banned'){adminStopped=true;matched=false;discardRecording();endGameLocal();updateMic();updateGameBtn();hideTyping();closeGifSheet();setStatus(m.message);showNotice(m.message);if(inChat)sys(m.message);}
+    if(m.type&&m.type.startsWith('game_'))handleGameMessage(m);
     if(m.type==='error')sys(m.message);
   };
   ws.onclose=()=>{ if(adminStopped)return; if(inChat)setStatus('Abar connect oiyar chesta choler…');setTimeout(connect,1500); };
 }
-function hideTyping(){$('#typing').style.display='none';}
+function hideTyping(){$('#typing').classList.remove('show');}
 $('#startBtn').onclick=()=>{inChat=true;$('#landing').style.display='none';$('#chat').classList.add('open');setStatus('Connect oiyar…');if(ws&&ws.readyState===1)joinChat();else connect();};
 
 $('#composer').onsubmit=e=>{
   e.preventDefault();const t=textEl.value.trim();if(!t||!matched)return;
-  const id=newMsgId();addMsg({id,text:t,quote,mine:true});send({type:'message',id,text:t,quote});textEl.value='';clearQuote();send({type:'stop_typing'});
+  const id=newMsgId();sendSound();addMsg({id,text:t,quote,mine:true});send({type:'message',id,text:t,quote});textEl.value='';clearQuote();send({type:'stop_typing'});
 };
 textEl.addEventListener('input',()=>{send({type:'typing'});clearTimeout(typingTimer);typingTimer=setTimeout(()=>send({type:'stop_typing'}),1200);});
 
@@ -484,13 +533,13 @@ nextBtn.onclick=()=>{
   if(!sureArmed){sureArmed=true;nextBtn.textContent='Sure ni?';nextBtn.classList.add('sure');
     setTimeout(()=>{sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');},3000);return;}
   sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
-  matched=false;setStrangerRegion(null);clearMsgs();clearQuote();closeGifSheet();updateMic();setStatus('Ochena manush tukairam…');send({type:'next',country:myCountry,token:getToken()});
+  matched=false;setStrangerRegion(null);clearMsgs();clearQuote();closeGifSheet();endGameLocal();updateMic();setStatus('Ochena manush tukairam…');send({type:'next',country:myCountry,token:getToken()});
 };
 
 function goHome(){
   if(inChat)send({type:'leave'});
   inChat=false;matched=false;sureArmed=false;nextBtn.textContent='Next';nextBtn.classList.remove('sure');
-  clearMsgs();clearQuote();closeGifSheet();hideTyping();updateMic();setStrangerRegion(null);
+  clearMsgs();clearQuote();closeGifSheet();endGameLocal();hideTyping();updateMic();setStrangerRegion(null);
   $('#chat').classList.remove('open');$('#landing').style.display='';
   window.scrollTo(0,0);
 }
@@ -512,7 +561,7 @@ function closeGifSheet(){
   gifSheet.classList.remove('open');gifBackdrop.classList.remove('open');
   gifSheet.style.transform='';gifSheet.setAttribute('aria-hidden','true');$('#gifBtn').setAttribute('aria-expanded','false');
 }
-$('#emojiBtn').onclick=()=>{closeGifSheet();togglePicker('#emojiPicker');};
+$('#emojiBtn').onclick=()=>{closeGifSheet();closeGameSheet();togglePicker('#emojiPicker');};
 $('#gifBtn').onclick=()=>gifSheet.classList.contains('open')?closeGifSheet():openGifSheet();
 $('#gifClose').onclick=closeGifSheet;
 gifBackdrop.onclick=closeGifSheet;
@@ -559,8 +608,246 @@ async function loadGifs(q){
   if(!gifs.length){grid.innerHTML='<div class="gif-empty">Kuno GIF milse na 😭</div>';return;}
   gifs.forEach(g=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Send GIF: '+g.title);
     const img=document.createElement('img');img.loading='lazy';img.src=g.preview||g.url;img.alt=g.title;img.onerror=()=>b.remove();b.append(img);
-    b.onclick=()=>{if(!matched)return;closeGifSheet();const id=newMsgId();addMsg({id,gif:g.url,title:g.title,quote,mine:true});send({type:'gif',id,url:g.url,title:g.title,quote});clearQuote();};
+    b.onclick=()=>{if(!matched)return;closeGifSheet();const id=newMsgId();sendSound();addMsg({id,gif:g.url,title:g.title,quote,mine:true});send({type:'gif',id,url:g.url,title:g.title,quote});clearQuote();};
     grid.append(b);});
+}
+
+// ---- message + game sounds (synthesized, no audio files) ----
+let audioCtx=null;
+function ensureAudio(){try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}catch{}}
+document.addEventListener('pointerdown',ensureAudio,{passive:true});
+function tone(freq,dur,type='sine',gain=0.08,when=0,slideTo=null){
+  ensureAudio();if(!audioCtx)return;
+  const t=audioCtx.currentTime+when,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.05);
+}
+function sendSound(){
+  ensureAudio();if(!audioCtx)return;
+  // soft swoosh: filtered noise sweeping up
+  const dur=0.16,buf=audioCtx.createBuffer(1,audioCtx.sampleRate*dur,audioCtx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const src=audioCtx.createBufferSource();src.buffer=buf;
+  const f=audioCtx.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
+  f.frequency.setValueAtTime(700,audioCtx.currentTime);
+  f.frequency.exponentialRampToValueAtTime(2600,audioCtx.currentTime+dur);
+  const g=audioCtx.createGain();g.gain.value=0.12;
+  src.connect(f).connect(g).connect(audioCtx.destination);src.start();
+  tone(620,0.12,'sine',0.05,0.02,980); // rising pop
+}
+function receiveSound(){tone(1318,0.28,'sine',0.06);tone(1760,0.36,'sine',0.055,0.11);tone(2637,0.2,'sine',0.02,0.11);}
+function tingSound(high){tone(high?1568:1175,0.09,'triangle',0.07);}
+function dingSound(){tone(1568,0.3,'sine',0.07);tone(2093,0.42,'sine',0.06,0.12);}
+
+// ---- multiplayer games ----
+const GAME_NAMES={tod:'Truth or Dare',ttt:'Tic Tac Toe',carrom:'Carrom'};
+let gameState=null,gameKind=null,myRole=null,gamePending=false,todSpinning=false,carromAim=null,carromAnimating=false;
+const gameSheet=$('#gameSheet'),gameBody=$('#gameBody'),gameBtn=$('#gameBtn');
+function updateGameBtn(){gameBtn.disabled=!matched;}
+function openGameSheet(){closeGifSheet();$('#emojiPicker').classList.remove('open');gameSheet.classList.add('open');gameSheet.setAttribute('aria-hidden','false');}
+function closeGameSheet(){gameSheet.classList.remove('open');gameSheet.setAttribute('aria-hidden','true');}
+function endGameLocal(){gameState=null;gameKind=null;myRole=null;gamePending=false;todSpinning=false;carromAim=null;carromAnimating=false;closeGameSheet();}
+function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function scoreLine(st){
+  const me=st.scores[myRole],them=st.scores[myRole==='a'?'b':'a'];
+  return `<div class="game-score"><span>You: ${me}</span><span>Stranger: ${them}</span></div>`;
+}
+function showGamePicker(){
+  $('#gameTitle').textContent='Games';
+  gameBody.innerHTML=`<div class="game-pick">
+    <button data-game="tod">🎲 Truth or Dare<small>Spin the lottery, answer in the game</small></button>
+    <button data-game="ttt">❌⭕ Tic Tac Toe<small>First to three in a row</small></button>
+    <button data-game="carrom">🎯 Carrom<small>Pocket coins, queen is worth 3</small></button></div>
+    <div class="game-status">Pick a game. The stranger has to accept.</div>`;
+  gameBody.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{
+    if(!matched)return;
+    gamePending=true;send({type:'game_invite',game:b.dataset.game});
+    gameBody.innerHTML=`<div class="game-status">Waiting for the stranger to accept ${GAME_NAMES[b.dataset.game]}…</div>
+      <div class="game-actions"><button class="ghost" id="gameCancelInvite">Cancel</button></div>`;
+    $('#gameCancelInvite').onclick=()=>{send({type:'game_close'});gamePending=false;showGamePicker();};
+  });
+}
+gameBtn.onclick=()=>{if(!matched)return;openGameSheet();if(!gameKind&&!gamePending)showGamePicker();else if(gameKind)renderGame();};
+$('#gameClose').onclick=()=>{
+  if(gameKind||gamePending){send({type:'game_close'});sys('Game closed.');endGameLocal();}
+  else closeGameSheet();
+};
+function showInvite(game){
+  receiveSound();
+  const card=document.createElement('div');card.className='invite-card';
+  card.innerHTML=`<b>🎮 Stranger wants to play ${GAME_NAMES[game]||'a game'}</b>`;
+  const accept=document.createElement('button');accept.className='accept';accept.textContent='Accept';
+  const decline=document.createElement('button');decline.className='decline';decline.textContent='Decline';
+  accept.onclick=()=>{card.remove();send({type:'game_accept'});};
+  decline.onclick=()=>{card.remove();send({type:'game_decline'});};
+  card.append(accept,decline);msgs.append(card);msgs.scrollTop=msgs.scrollHeight;
+}
+function renderGame(){
+  if(!gameKind||!gameState)return;
+  $('#gameTitle').textContent=GAME_NAMES[gameKind];
+  if(gameKind==='tod')renderTod();
+  else if(gameKind==='ttt')renderTtt();
+  else renderCarrom();
+}
+function renderTod(){
+  const st=gameState,myTurn=st.turn===myRole;
+  const thread=st.thread.map(e=>`<div class="row ${e.role===myRole?'me':''}"><div class="bubble"><div class="quote">${e.kind==='truth'?'Truth':'Dare'}: ${esc(e.prompt)}</div>${esc(e.text)}</div></div>`).join('');
+  let mid='';
+  if(st.phase==='spin'){
+    mid=`<div class="game-status">${myTurn?'Your turn. Spin the lottery!':'Stranger is spinning…'}</div>
+      <button class="spin-btn" id="todSpin" ${myTurn&&!todSpinning?'':'disabled'}>Spin</button>`;
+  }else if(!todSpinning){
+    mid=`<div class="tod-card"><b>${st.result==='truth'?'Truth':'Dare'}</b><br>${esc(st.prompt||'')}</div>`;
+    if(myTurn)mid+=`<form class="tod-answer" id="todAnswerForm"><input id="todAnswer" placeholder="${st.result==='dare'?'Type your proof…':'Type your answer…'}" maxlength="500" autocomplete="off"><button>Send</button></form>`;
+    else mid+=`<div class="game-status">Stranger is answering…</div><div style="display:flex;justify-content:center"><span class="typing-dots"><i></i><i></i><i></i></span></div>`;
+  }
+  gameBody.innerHTML=`${scoreLine(st)}
+    <div class="tod-segs"><div class="tod-seg truth" id="segTruth">Truth</div><div class="tod-seg dare" id="segDare">Dare</div></div>
+    ${mid}<div class="tod-thread">${thread}</div>`;
+  const spin=$('#todSpin');
+  if(spin)spin.onclick=()=>{ensureAudio();send({type:'game_action',action:'spin'});};
+  const form=$('#todAnswerForm');
+  if(form)form.onsubmit=e=>{
+    e.preventDefault();const t=$('#todAnswer').value.trim();if(!t)return;
+    sendSound();send({type:'game_action',action:'answer',text:t});
+  };
+  gameBody.scrollTop=gameBody.scrollHeight;
+}
+function animateTodSpin(result){
+  todSpinning=true;renderTod();
+  const truthEl=$('#segTruth'),dareEl=$('#segDare');
+  if(!truthEl){todSpinning=false;renderTod();return;}
+  const spinBtn=$('#todSpin');if(spinBtn)spinBtn.disabled=true;
+  let litTruth=Math.random()<0.5,delay=110,elapsed=0;
+  const totalFast=3300;
+  function flip(){
+    litTruth=!litTruth;
+    truthEl.classList.toggle('lit',litTruth);dareEl.classList.toggle('lit',!litTruth);
+    tingSound(litTruth);
+    elapsed+=delay;
+    if(elapsed<totalFast){setTimeout(flip,delay);return;}
+    delay=Math.min(540,delay*1.55);
+    const wantTruth=result==='truth';
+    if(delay>=540&&litTruth===wantTruth){land();return;}
+    setTimeout(flip,delay);
+  }
+  function land(){
+    truthEl.classList.toggle('lit',result==='truth');dareEl.classList.toggle('lit',result==='dare');
+    truthEl.classList.toggle('landed',result==='truth');dareEl.classList.toggle('landed',result==='dare');
+    dingSound();todSpinning=false;
+    setTimeout(renderTod,450);
+  }
+  flip();
+}
+function renderTtt(){
+  const st=gameState,myTurn=st.turn===myRole&&!st.winner;
+  const status=st.winner?(st.winner==='draw'?'Draw!':st.winner===myRole?'You win! 🎉':'Stranger wins'):myTurn?'Your turn':'Stranger’s turn';
+  gameBody.innerHTML=`${scoreLine(st)}<div class="game-status">${status} · You are ${myRole==='a'?'X':'O'}</div>
+    <div class="ttt-board">${st.board.map((v,i)=>`<button data-cell="${i}" ${v||!myTurn?'disabled':''}>${v}</button>`).join('')}</div>
+    ${st.winner?'<div class="game-actions"><button id="tttRematch">Rematch</button></div>':''}`;
+  gameBody.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>send({type:'game_action',action:'move',cell:Number(b.dataset.cell)}));
+  const r=$('#tttRematch');if(r)r.onclick=()=>send({type:'game_action',action:'rematch'});
+}
+function drawCarrom(discs,striker){
+  const cv=$('#carromCanvas');if(!cv)return;
+  const ctx=cv.getContext('2d'),S=cv.width/400;
+  ctx.save();ctx.scale(S,S);
+  ctx.fillStyle='#e8c890';ctx.fillRect(0,0,400,400);
+  ctx.strokeStyle='#8a5a2b';ctx.lineWidth=4;ctx.strokeRect(18,18,364,364);
+  ctx.beginPath();ctx.arc(200,200,52,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(200,200,4,0,7);ctx.fillStyle='#b03a2e';ctx.fill();
+  for(const [px,py] of [[24,24],[376,24],[24,376],[376,376]]){
+    ctx.beginPath();ctx.arc(px,py,22,0,7);ctx.fillStyle='#2b1a0d';ctx.fill();
+  }
+  ctx.strokeStyle='rgba(138,90,43,.7)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(80,348);ctx.lineTo(320,348);ctx.moveTo(80,52);ctx.lineTo(320,52);ctx.stroke();
+  for(const d of discs){
+    if(d.pocketed)continue;
+    ctx.beginPath();ctx.arc(d.x,d.y,11,0,7);
+    ctx.fillStyle=d.kind==='queen'?'#d64541':d.kind==='black'?'#333':'#fff8ec';ctx.fill();
+    ctx.strokeStyle='#8a5a2b';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  if(striker&&!striker.pocketed){
+    ctx.beginPath();ctx.arc(striker.x,striker.y,14,0,7);
+    ctx.fillStyle='#f2b33d';ctx.fill();ctx.strokeStyle='#8a5a2b';ctx.lineWidth=2;ctx.stroke();
+  }
+  if(carromAim&&striker){
+    ctx.strokeStyle='#145c3a';ctx.lineWidth=3;ctx.setLineDash([7,6]);
+    ctx.beginPath();ctx.moveTo(striker.x,striker.y);
+    ctx.lineTo(striker.x+carromAim.dx*130,striker.y+carromAim.dy*130);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+function renderCarrom(){
+  const st=gameState,myTurn=st.turn===myRole&&!st.winner;
+  const status=st.winner?(st.winner==='draw'?'Draw!':st.winner===myRole?'You win! 🎉':'Stranger wins'):myTurn?'Your turn. Drag on the board to aim, then shoot.':'Stranger’s turn';
+  gameBody.innerHTML=`${scoreLine(st)}<div class="game-status">${status}</div>
+    <canvas id="carromCanvas" width="400" height="400"></canvas>
+    ${myTurn&&!carromAnimating?'<div class="game-actions"><button id="carromShoot">Shoot</button></div>':''}
+    ${st.winner?'<div class="game-actions"><button id="carromRematch">Rematch</button></div>':''}`;
+  const strikerY=myRole==='a'?348:52;
+  if(!carromAim)carromAim={sx:200,dx:0,dy:myRole==='a'?-1:1,power:0.55};
+  drawCarrom(st.discs,myTurn?{x:carromAim.sx,y:strikerY}:null);
+  const cv=$('#carromCanvas');
+  if(myTurn&&!carromAnimating){
+    const pos=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*400,y:(e.clientY-r.top)/r.height*400};};
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=pos(e);
+      if(Math.abs(p.y-strikerY)<34)carromAim.sx=Math.min(320,Math.max(80,p.x));
+      aimAt(p);});
+    cv.addEventListener('pointermove',e=>{if(e.buttons)aimAt(pos(e));});
+    function aimAt(p){
+      let dx=p.x-carromAim.sx,dy=p.y-strikerY;
+      const len=Math.hypot(dx,dy);if(len<8)return;
+      carromAim.dx=dx/len;carromAim.dy=dy/len;
+      carromAim.power=Math.min(1,Math.max(0.12,len/260));
+      drawCarrom(gameState.discs,{x:carromAim.sx,y:strikerY});
+    }
+    $('#carromShoot').onclick=()=>{
+      if(myRole==='a'&&carromAim.dy>-0.15){sys('Aim up the board.');return;}
+      if(myRole==='b'&&carromAim.dy<0.15){sys('Aim down the board.');return;}
+      send({type:'game_action',action:'shot',sx:carromAim.sx,dx:carromAim.dx,dy:carromAim.dy,power:carromAim.power});
+    };
+  }
+  const r=$('#carromRematch');if(r)r.onclick=()=>send({type:'game_action',action:'rematch'});
+}
+function animateCarromShot(frames){
+  if(!frames||!frames.length){renderCarrom();return;}
+  carromAnimating=true;renderCarrom();
+  let i=0;
+  const kinds={};(gameState.discs||[]).forEach(d=>kinds[d.id]=d.kind);
+  function step(){
+    if(i>=frames.length){carromAnimating=false;carromAim=null;renderCarrom();return;}
+    const discs=[],letStriker=null;
+    for(const [id,x,y,p] of frames[i]){
+      if(id==='striker')letStriker={x,y,pocketed:!!p};
+      else discs.push({id,kind:kinds[id]||'white',x,y,pocketed:!!p});
+    }
+    drawCarrom(discs,letStriker);
+    i++;setTimeout(step,33);
+  }
+  step();
+}
+function handleGameMessage(m){
+  if(m.type==='game_invite'){showInvite(m.game);return true;}
+  if(m.type==='game_invite_sent'){return true;}
+  if(m.type==='game_declined'){gamePending=false;sys('Stranger declined the game.');if(gameSheet.classList.contains('open'))showGamePicker();return true;}
+  if(m.type==='game_closed'){sys('Game closed.');endGameLocal();return true;}
+  if(m.type==='game_start'){
+    gamePending=false;gameKind=m.game;myRole=m.role;gameState=m.state;carromAim=null;
+    openGameSheet();renderGame();sys(GAME_NAMES[gameKind]+' started 🎮');return true;
+  }
+  if(m.type==='game_update'){
+    gameKind=m.game;myRole=m.role;
+    if(m.event==='tod_spin'){gameState=m.state;openGameSheet();animateTodSpin(m.result);return true;}
+    if(m.event==='tod_answer'&&m.by!==myRole)receiveSound();
+    if(m.event==='carrom_shot'){gameState=m.state;openGameSheet();animateCarromShot(m.frames);return true;}
+    gameState=m.state;if(gameSheet.classList.contains('open'))renderGame();
+    return true;
+  }
+  return false;
 }
 
 // report
