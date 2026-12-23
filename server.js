@@ -299,6 +299,231 @@ app.post('/api/admin/notice', requireAdmin, (req, res) => {
   res.json({ ok: true, sent });
 });
 
+
+// ---------------------------------------------------------------------------
+// Multiplayer games between matched strangers. Server owns game state and
+// validates turns/moves; clients only render. English labels only.
+// ---------------------------------------------------------------------------
+const GAMES = new Set(['tod', 'ttt', 'carrom']);
+const TOD_TRUTHS = [
+  'What is the funniest thing that happened to you this week?',
+  'What song have you had on repeat lately?',
+  'What is your most useless talent?',
+  'What food could you eat every single day?',
+  'What is the best compliment you ever got?',
+  'What movie can you watch again and again?',
+  'What is one small thing that always makes you happy?',
+  'What did you want to be when you were a kid?',
+  'What is your favourite place in your hometown?',
+  'What is the silliest fear you have?',
+  'Tea or coffee, and how do you take it?',
+  'What is the last thing that made you laugh out loud?'
+];
+const TOD_DARES = [
+  'Send a GIF that matches your mood right now.',
+  'Type your next message using only emojis.',
+  'Describe your day in exactly three words.',
+  'Send a voice message saying hello in your best movie voice.',
+  'Make up a funny nickname for the stranger.',
+  'Type the alphabet backwards as fast as you can.',
+  'Send your favourite emoji ten times.',
+  'Invent a one-line song about tea and type it.',
+  'Describe the room you are in like a movie trailer.',
+  'Send a GIF of an animal you feel like today.',
+  'Write a compliment for the stranger in all caps.',
+  'Tell a joke, even a bad one.'
+];
+function roleOf(session, c) { return session.a === c ? 'a' : 'b'; }
+function otherRole(r) { return r === 'a' ? 'b' : 'a'; }
+function carromInitialDiscs() {
+  const discs = [{ id: 'queen', kind: 'queen', x: 200, y: 200, vx: 0, vy: 0, pocketed: false }];
+  const ring = [[200,174],[223,187],[223,213],[200,226],[177,213],[177,187]];
+  ring.forEach(([x,y],i)=>discs.push({id:'c'+i,kind:i%2?'black':'white',x,y,vx:0,vy:0,pocketed:false}));
+  const outer = [[200,148],[245,174],[245,226],[200,252],[155,226],[155,174]];
+  outer.forEach(([x,y],i)=>discs.push({id:'d'+i,kind:i%2?'white':'black',x,y,vx:0,vy:0,pocketed:false}));
+  return discs;
+}
+function newGameState(game) {
+  if (game === 'tod') return { turn: 'a', scores: {a:0,b:0}, phase: 'spin', result: null, prompt: null, thread: [] };
+  if (game === 'ttt') return { board: Array(9).fill(''), turn: 'a', winner: null, scores: {a:0,b:0}, draws: 0 };
+  return { discs: carromInitialDiscs(), turn: 'a', scores: {a:0,b:0}, winner: null, lastShot: null };
+}
+function publicState(session) {
+  const st = session.state;
+  if (session.game === 'carrom') {
+    return { turn: st.turn, scores: st.scores, winner: st.winner,
+      discs: st.discs.map(d=>({id:d.id,kind:d.kind,x:Math.round(d.x*10)/10,y:Math.round(d.y*10)/10,pocketed:d.pocketed})) };
+  }
+  return JSON.parse(JSON.stringify(st));
+}
+function sendGame(session, event, extra = {}) {
+  for (const c of [session.a, session.b]) {
+    send(c, { type: 'game_update', game: session.game, event, role: roleOf(session, c), state: publicState(session), ...extra });
+  }
+}
+function clearGame(c) {
+  const session = c.game || c.pendingGame;
+  if (session) {
+    for (const x of [session.a, session.b]) if (x) { if (x.game === session) x.game = null; if (x.pendingGame === session) x.pendingGame = null; }
+  }
+  c.game = null; c.pendingGame = null;
+}
+function simulateCarrom(st, shooterRole, sx, dx, dy, power) {
+  const pockets = [[24,24],[376,24],[24,376],[376,376]];
+  const striker = { id:'striker', kind:'striker', x:sx, y: shooterRole==='a'?348:52, vx:dx*power*14, vy:dy*power*14, pocketed:false, r:14 };
+  const discs = st.discs.filter(d=>!d.pocketed).map(d=>({...d, vx:0, vy:0, r:11}));
+  const all = [striker, ...discs];
+  const frames = [];
+  let pocketedNow = [];
+  for (let step=0; step<900; step++) {
+    let moving = false;
+    for (const d of all) {
+      if (d.pocketed) continue;
+      if (Math.abs(d.vx)>0.02 || Math.abs(d.vy)>0.02) moving = true;
+      d.x += d.vx; d.y += d.vy; d.vx *= 0.985; d.vy *= 0.985;
+      if (d.x < 18+d.r) { d.x = 18+d.r; d.vx = Math.abs(d.vx)*0.82; }
+      if (d.x > 382-d.r) { d.x = 382-d.r; d.vx = -Math.abs(d.vx)*0.82; }
+      if (d.y < 18+d.r) { d.y = 18+d.r; d.vy = Math.abs(d.vy)*0.82; }
+      if (d.y > 382-d.r) { d.y = 382-d.r; d.vy = -Math.abs(d.vy)*0.82; }
+      for (const [px,py] of pockets) {
+        if ((d.x-px)**2 + (d.y-py)**2 < 24*24) { d.pocketed = true; d.vx = d.vy = 0; if (d.id!=='striker') pocketedNow.push(d.id); }
+      }
+    }
+    for (let i=0;i<all.length;i++) for (let j=i+1;j<all.length;j++) {
+      const A=all[i], B=all[j];
+      if (A.pocketed || B.pocketed) continue;
+      const ddx=B.x-A.x, ddy=B.y-A.y, dist=Math.hypot(ddx,ddy), min=A.r+B.r;
+      if (dist>0 && dist<min) {
+        const nx=ddx/dist, ny=ddy/dist, overlap=(min-dist)/2;
+        A.x-=nx*overlap; A.y-=ny*overlap; B.x+=nx*overlap; B.y+=ny*overlap;
+        const rvx=B.vx-A.vx, rvy=B.vy-A.vy, rel=rvx*nx+rvy*ny;
+        if (rel<0) {
+          const ma=A.id==='striker'?1.6:1, mb=B.id==='striker'?1.6:1;
+          const imp=-(1.9)*rel/(1/ma+1/mb);
+          A.vx-=imp*nx/ma; A.vy-=imp*ny/ma; B.vx+=imp*nx/mb; B.vy+=imp*ny/mb;
+        }
+      }
+    }
+    if (step%6===0) frames.push(all.map(d=>[d.id, Math.round(d.x), Math.round(d.y), d.pocketed?1:0]));
+    if (!moving && step>30) break;
+  }
+  frames.push(all.map(d=>[d.id, Math.round(d.x), Math.round(d.y), d.pocketed?1:0]));
+  // write back coin positions
+  for (const d of discs) {
+    const orig = st.discs.find(x=>x.id===d.id);
+    if (orig) { orig.x=d.x; orig.y=d.y; orig.pocketed=d.pocketed; }
+  }
+  let gained = 0;
+  for (const id of pocketedNow) gained += id==='queen' ? 3 : 1;
+  if (striker.pocketed) gained -= 1;
+  st.scores[shooterRole] = Math.max(0, st.scores[shooterRole] + gained);
+  const remaining = st.discs.some(d=>!d.pocketed);
+  if (!remaining) st.winner = st.scores.a===st.scores.b ? 'draw' : (st.scores.a>st.scores.b?'a':'b');
+  else if (!(pocketedNow.length && !striker.pocketed)) st.turn = otherRole(shooterRole);
+  return { frames, pocketed: pocketedNow, strikerPocketed: striker.pocketed, gained };
+}
+function handleGame(c, m) {
+  if (!c.partner) return;
+  const now = Date.now();
+  c.gameTimes = (c.gameTimes||[]).filter(t=>now-t<10000);
+  if (c.gameTimes.length >= 40) return send(c, { type:'error', message:'Slow down a bit.' });
+  c.gameTimes.push(now);
+
+  if (m.type === 'game_invite') {
+    const game = String(m.game||'');
+    if (!GAMES.has(game) || c.game || c.pendingGame || c.partner.game || c.partner.pendingGame) return;
+    const session = { game, a: c, b: c.partner, state: newGameState(game), pending: true };
+    c.pendingGame = session; c.partner.pendingGame = session;
+    send(c.partner, { type:'game_invite', game });
+    send(c, { type:'game_invite_sent', game });
+    return;
+  }
+  if (m.type === 'game_decline') {
+    const session = c.pendingGame;
+    if (session && session.b === c) { send(session.a, { type:'game_declined', game: session.game }); clearGame(c); }
+    return;
+  }
+  if (m.type === 'game_accept') {
+    const session = c.pendingGame;
+    if (!session || session.b !== c || session.a.partner !== c) { clearGame(c); return; }
+    session.pending = false;
+    session.a.pendingGame = null; session.b.pendingGame = null;
+    session.a.game = session; session.b.game = session;
+    for (const x of [session.a, session.b]) {
+      send(x, { type:'game_start', game: session.game, role: roleOf(session,x), state: publicState(session) });
+    }
+    return;
+  }
+  if (m.type === 'game_close') {
+    const session = c.game || c.pendingGame;
+    if (session) {
+      const other = session.a === c ? session.b : session.a;
+      if (other) send(other, { type:'game_closed', game: session.game });
+      clearGame(c);
+    }
+    return;
+  }
+  if (m.type !== 'game_action') return;
+  const session = c.game;
+  if (!session || session.pending) return;
+  const role = roleOf(session, c), st = session.state, action = String(m.action||'');
+
+  if (session.game === 'tod') {
+    if (action === 'spin' && st.phase === 'spin' && st.turn === role) {
+      const result = Math.random() < 0.5 ? 'truth' : 'dare';
+      const list = result === 'truth' ? TOD_TRUTHS : TOD_DARES;
+      st.result = result; st.prompt = list[Math.floor(Math.random()*list.length)]; st.phase = 'answer';
+      sendGame(session, 'tod_spin', { result, prompt: st.prompt, by: role });
+    } else if (action === 'answer' && st.phase === 'answer' && st.turn === role) {
+      const text = cleanText(m.text, 500);
+      if (!text) return;
+      st.thread.push({ role, kind: st.result, prompt: st.prompt, text });
+      if (st.thread.length > 40) st.thread.shift();
+      st.scores[role]++; st.turn = otherRole(role); st.phase = 'spin'; st.result = null; st.prompt = null;
+      sendGame(session, 'tod_answer', { by: role, text });
+    }
+    return;
+  }
+  if (session.game === 'ttt') {
+    if (action === 'move' && !st.winner && st.turn === role) {
+      const i = Number(m.cell);
+      if (!Number.isInteger(i) || i < 0 || i > 8 || st.board[i]) return;
+      st.board[i] = role === 'a' ? 'X' : 'O';
+      const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      const win = lines.find(([x,y,z])=>st.board[x] && st.board[x]===st.board[y] && st.board[y]===st.board[z]);
+      if (win) { st.winner = role; st.scores[role]++; }
+      else if (st.board.every(Boolean)) { st.winner = 'draw'; st.draws++; }
+      else st.turn = otherRole(role);
+      sendGame(session, 'ttt_move', { by: role, cell: i });
+    } else if (action === 'rematch' && st.winner) {
+      const scores = st.scores, draws = st.draws;
+      session.state = newGameState('ttt'); session.state.scores = scores; session.state.draws = draws;
+      session.state.turn = otherRole(role);
+      sendGame(session, 'ttt_rematch', { by: role });
+    }
+    return;
+  }
+  if (session.game === 'carrom') {
+    if (action === 'shot' && !st.winner && st.turn === role) {
+      const sx = Math.min(320, Math.max(80, Number(m.sx)||200));
+      let dx = Number(m.dx), dy = Number(m.dy);
+      const power = Math.min(1, Math.max(0.08, Number(m.power)||0));
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+      const len = Math.hypot(dx,dy); if (len < 0.01) return;
+      dx/=len; dy/=len;
+      // must shoot toward the board centre half
+      if (role==='a' && dy > -0.15) return;
+      if (role==='b' && dy < 0.15) return;
+      const shot = simulateCarrom(st, role, sx, dx, dy, power);
+      sendGame(session, 'carrom_shot', { by: role, frames: shot.frames, pocketed: shot.pocketed, strikerPocketed: shot.strikerPocketed });
+    } else if (action === 'rematch' && st.winner) {
+      const scores = {a:0,b:0};
+      session.state = newGameState('carrom'); session.state.turn = otherRole(role);
+      sendGame(session, 'carrom_rematch', { by: role });
+    }
+  }
+}
+
 function tryMatch() {
   while (queue.length >= 2) {
     const a = queue.shift(), b = queue.shift();
@@ -313,6 +538,7 @@ function tryMatch() {
 }
 
 function endMatch(c, { notifyPartner = true, reason = 'left' } = {}) {
+  clearGame(c);
   const p = c.partner;
   c.partner = null; c.roomId = null; if (c.state === 'matched') c.state = 'idle';
   if (p) {
@@ -353,7 +579,9 @@ wss.on('connection', (ws, req) => {
       if (old && old !== c && old.state === 'matched' && old.partner) {
         clearTimeout(old.disconnectTimer);
         // move identity/state onto the new socket
-        Object.assign(c, { partner: old.partner, roomId: old.roomId, state: 'matched', lang: old.lang, interests: old.interests, token: old.token, connectedAt: old.connectedAt || c.connectedAt, country: old.country || c.country, countryFromHeader: old.countryFromHeader || c.countryFromHeader });
+        Object.assign(c, { partner: old.partner, roomId: old.roomId, state: 'matched', lang: old.lang, interests: old.interests, token: old.token, connectedAt: old.connectedAt || c.connectedAt, country: old.country || c.country, countryFromHeader: old.countryFromHeader || c.countryFromHeader, game: old.game || null, pendingGame: old.pendingGame || null });
+        if (c.game) { if (c.game.a === old) c.game.a = c; if (c.game.b === old) c.game.b = c; }
+        if (c.pendingGame) { if (c.pendingGame.a === old) c.pendingGame.a = c; if (c.pendingGame.b === old) c.pendingGame.b = c; }
         if (c.partner) c.partner.partner = c;
         byToken.set(c.token, c); clients.delete(old.id); broadcastOnline();
         send(c, { type: 'resumed', roomId: c.roomId, online: onlineCount(), partner: partnerInfo(c.partner) });
@@ -418,6 +646,8 @@ wss.on('connection', (ws, req) => {
       }
       return;
     }
+
+    if (typeof m.type === 'string' && m.type.startsWith('game_')) { handleGame(c, m); return; }
 
     if (m.type === 'typing' || m.type === 'stop_typing') { if (c.partner) send(c.partner, { type: m.type }); return; }
 
