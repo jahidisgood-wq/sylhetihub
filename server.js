@@ -305,34 +305,6 @@ app.post('/api/admin/notice', requireAdmin, (req, res) => {
 // validates turns/moves; clients only render. English labels only.
 // ---------------------------------------------------------------------------
 const GAMES = new Set(['tod', 'ttt', 'carrom']);
-const TOD_TRUTHS = [
-  'What is the funniest thing that happened to you this week?',
-  'What song have you had on repeat lately?',
-  'What is your most useless talent?',
-  'What food could you eat every single day?',
-  'What is the best compliment you ever got?',
-  'What movie can you watch again and again?',
-  'What is one small thing that always makes you happy?',
-  'What did you want to be when you were a kid?',
-  'What is your favourite place in your hometown?',
-  'What is the silliest fear you have?',
-  'Tea or coffee, and how do you take it?',
-  'What is the last thing that made you laugh out loud?'
-];
-const TOD_DARES = [
-  'Send a GIF that matches your mood right now.',
-  'Type your next message using only emojis.',
-  'Describe your day in exactly three words.',
-  'Send a voice message saying hello in your best movie voice.',
-  'Make up a funny nickname for the stranger.',
-  'Type the alphabet backwards as fast as you can.',
-  'Send your favourite emoji ten times.',
-  'Invent a one-line song about tea and type it.',
-  'Describe the room you are in like a movie trailer.',
-  'Send a GIF of an animal you feel like today.',
-  'Write a compliment for the stranger in all caps.',
-  'Tell a joke, even a bad one.'
-];
 function roleOf(session, c) { return session.a === c ? 'a' : 'b'; }
 function otherRole(r) { return r === 'a' ? 'b' : 'a'; }
 function carromInitialDiscs() {
@@ -344,7 +316,7 @@ function carromInitialDiscs() {
   return discs;
 }
 function newGameState(game) {
-  if (game === 'tod') return { turn: 'a', scores: {a:0,b:0}, phase: 'spin', result: null, prompt: null, thread: [] };
+  if (game === 'tod') return { turn: 'a', scores: {a:0,b:0}, phase: 'spin', result: null, question: null, thread: [] };
   if (game === 'ttt') return { board: Array(9).fill(''), turn: 'a', winner: null, scores: {a:0,b:0}, draws: 0 };
   return { discs: carromInitialDiscs(), turn: 'a', scores: {a:0,b:0}, winner: null, lastShot: null };
 }
@@ -470,16 +442,22 @@ function handleGame(c, m) {
 
   if (session.game === 'tod') {
     if (action === 'spin' && st.phase === 'spin' && st.turn === role) {
+      // No preset questions: spin only decides Truth vs Dare. The opposite
+      // person then types the question/dare, the turn person answers.
       const result = Math.random() < 0.5 ? 'truth' : 'dare';
-      const list = result === 'truth' ? TOD_TRUTHS : TOD_DARES;
-      st.result = result; st.prompt = list[Math.floor(Math.random()*list.length)]; st.phase = 'answer';
-      sendGame(session, 'tod_spin', { result, prompt: st.prompt, by: role });
+      st.result = result; st.question = null; st.phase = 'ask';
+      sendGame(session, 'tod_spin', { result, by: role });
+    } else if (action === 'ask' && st.phase === 'ask' && st.turn !== role) {
+      const text = cleanText(m.text, 500);
+      if (!text) return;
+      st.question = text; st.phase = 'answer';
+      sendGame(session, 'tod_question', { by: role, text });
     } else if (action === 'answer' && st.phase === 'answer' && st.turn === role) {
       const text = cleanText(m.text, 500);
       if (!text) return;
-      st.thread.push({ role, kind: st.result, prompt: st.prompt, text });
+      st.thread.push({ role, kind: st.result, question: st.question, text });
       if (st.thread.length > 40) st.thread.shift();
-      st.scores[role]++; st.turn = otherRole(role); st.phase = 'spin'; st.result = null; st.prompt = null;
+      st.scores[role]++; st.turn = otherRole(role); st.phase = 'spin'; st.result = null; st.question = null;
       sendGame(session, 'tod_answer', { by: role, text });
     }
     return;
@@ -648,6 +626,19 @@ wss.on('connection', (ws, req) => {
     }
 
     if (typeof m.type === 'string' && m.type.startsWith('game_')) { handleGame(c, m); return; }
+
+    if (m.type === 'reaction') {
+      if (!c.partner) return;
+      const id = cleanMsgId(m.id);
+      const allowed = new Set(['👍','❤️','😂','😮','😢']);
+      if (!id || !allowed.has(m.emoji)) return;
+      const now = Date.now();
+      c.reactionTimes = (c.reactionTimes || []).filter(t => now - t < 10000);
+      if (c.reactionTimes.length >= 30) return;
+      c.reactionTimes.push(now);
+      send(c.partner, { type: 'reaction', id, emoji: m.emoji, at: now });
+      return;
+    }
 
     if (m.type === 'typing' || m.type === 'stop_typing') { if (c.partner) send(c.partner, { type: m.type }); return; }
 
